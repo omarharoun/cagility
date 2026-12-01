@@ -1,0 +1,15 @@
+- host: 127.0.0.1
+  port: 8443
+  sni: localhost
+  namespace: payments
+  service: checkout
+  labels:
+    tier: "1"
+    team: core-payments
+- host: 127.0.0.1
+  port: 9443
+  sni: localhost
+  namespace: edge
+  service: ingress-gw
+  labels:
+    tier: "1"

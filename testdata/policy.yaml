@@ -1,0 +1,25 @@
+apiVersion: cagility.example/v1alpha1
+kind: Policy
+metadata:
+  name: tier1-hybrid-kex
+spec:
+  selector:
+    namespaces:
+      - payments
+      - edge
+    labels:
+      tier: "1"
+  rules:
+    - id: kex-hybrid-required
+      require:
+        keyExchange: hybrid
+      severity: high
+    - id: tls-min-version
+      require:
+        tlsMinVersion: "1.3"
+      severity: medium
+  waivers:
+    - rule: kex-hybrid-required
+      target: legacy-billing.payments.svc:8443
+      reason: "Vendor appliance, ticket SEC-1234"
+      expires: 2027-03-31
