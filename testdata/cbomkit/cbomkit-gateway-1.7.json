@@ -1,0 +1,191 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-01T10:15:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "PQCA",
+          "name": "cbomkit",
+          "version": "2.0.0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "lib-crypto-tls",
+      "type": "library",
+      "group": "stdlib",
+      "name": "crypto/tls",
+      "version": "go1.27.4",
+      "evidence": {
+        "occurrences": [
+          {
+            "bom-ref": "occ-lib-tls-1",
+            "location": "cmd/gateway/tls.go",
+            "line": 28,
+            "symbol": "GatewayTLSConfig",
+            "additionalContext": "MinVersion: tls.VersionTLS13"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "file-gw-tls",
+      "type": "file",
+      "name": "cmd/gateway/tls.go",
+      "properties": [
+        {
+          "name": "cbomkit:language",
+          "value": "go"
+        }
+      ]
+    },
+    {
+      "bom-ref": "gw-tls13",
+      "type": "cryptographic-asset",
+      "name": "TLS 1.3",
+      "version": "1.3",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/gateway/tls.go",
+            "line": 28,
+            "symbol": "GatewayTLSConfig",
+            "additionalContext": "MinVersion: tls.VersionTLS13"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS_CHACHA20_POLY1305_SHA256",
+              "tlsGroups": [
+                "CurveP256",
+                "X25519"
+              ]
+            }
+          ],
+          "relatedCryptographicAssets": [
+            {
+              "type": "algorithm",
+              "ref": "gw-x25519"
+            },
+            {
+              "type": "algorithm",
+              "ref": "gw-p256"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "bom-ref": "gw-x25519",
+      "type": "cryptographic-asset",
+      "name": "X25519",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/gateway/tls.go",
+            "line": 31,
+            "symbol": "GatewayTLSConfig",
+            "additionalContext": "CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256}"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "bom-ref": "gw-p256",
+      "type": "cryptographic-asset",
+      "name": "CurveP256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/gateway/tls.go",
+            "line": 31,
+            "symbol": "GatewayTLSConfig",
+            "additionalContext": "CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256}"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "nist/P-256",
+          "cryptoFunctions": [
+            "keygen"
+          ]
+        }
+      }
+    },
+    {
+      "bom-ref": "gw-ecdsa",
+      "type": "cryptographic-asset",
+      "name": "ECDSA-P256 / ECDSA-SHA256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "cmd/gateway/certs.go",
+            "line": 15,
+            "symbol": "BuildCert",
+            "additionalContext": "x509.ECDSAWithSHA256"
+          }
+        ]
+      },
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-256",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "file-gw-tls",
+      "dependsOn": [
+        "lib-crypto-tls",
+        "gw-tls13",
+        "gw-x25519",
+        "gw-p256"
+      ]
+    },
+    {
+      "ref": "gw-tls13",
+      "dependsOn": [
+        "gw-x25519",
+        "gw-p256",
+        "gw-ecdsa"
+      ]
+    }
+  ]
+}
