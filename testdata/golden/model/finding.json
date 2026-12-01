@@ -1,0 +1,9 @@
+{
+  "id": "b1f2c3d4e5f60718293a4b5c6d7e8f90",
+  "observationId": "e8d4652062441b62e1e08ef698b6be37",
+  "policyId": "tier1-hybrid-kex",
+  "ruleId": "kex-hybrid-required",
+  "status": "pass",
+  "severity": "high",
+  "reason": "Server selects hybrid for PQ-capable clients."
+}

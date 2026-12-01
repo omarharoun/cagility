@@ -1,0 +1,37 @@
+groups:
+  - name: X25519
+    codepoint: 29
+    hex: "0x001D"
+    hybrid: false
+    components:
+      - X25519
+  - name: P-256
+    codepoint: 23
+    hex: "0x0017"
+    hybrid: false
+    components:
+      - P-256
+  - name: X25519MLKEM768
+    codepoint: 4588
+    hex: "0x11EC"
+    hybrid: true
+    components:
+      - X25519
+      - ML-KEM-768
+    nistQuantumSecurityLevel: 3
+  - name: SecP256r1MLKEM768
+    codepoint: 4587
+    hex: "0x11EB"
+    hybrid: true
+    components:
+      - P-256
+      - ML-KEM-768
+    nistQuantumSecurityLevel: 3
+  - name: SecP384r1MLKEM1024
+    codepoint: 4589
+    hex: "0x11ED"
+    hybrid: true
+    components:
+      - P-384
+      - ML-KEM-1024
+    nistQuantumSecurityLevel: 5
