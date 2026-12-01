@@ -6,7 +6,7 @@ package main
 import (
 	"os"
 
-	"github.com/cagility/cagility/internal/cli"
+	"github.com/omarharoun/cagility/internal/cli"
 )
 
 func main() {

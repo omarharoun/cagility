@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/cagility/cagility/internal/adapter"
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/adapter"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 const (

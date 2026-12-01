@@ -22,7 +22,7 @@ import (
 	k8stesting "k8s.io/client-go/testing"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 func TestFromKubernetesServiceDetection(t *testing.T) {

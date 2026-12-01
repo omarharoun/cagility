@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/cagility/cagility/internal/groups"
+	"github.com/omarharoun/cagility/internal/groups"
 )
 
 func TestDefaultRegistryContainsSpecGroups(t *testing.T) {

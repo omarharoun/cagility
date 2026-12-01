@@ -13,8 +13,8 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"sigs.k8s.io/yaml"
 
-	"github.com/cagility/cagility/internal/adapter"
-	"github.com/cagility/cagility/internal/adapter/opensslpolicy"
+	"github.com/omarharoun/cagility/internal/adapter"
+	"github.com/omarharoun/cagility/internal/adapter/opensslpolicy"
 )
 
 func fixtureDir(t *testing.T) string {

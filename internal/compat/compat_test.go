@@ -5,7 +5,7 @@ package compat_test
 import (
 	"testing"
 
-	"github.com/cagility/cagility/internal/compat"
+	"github.com/omarharoun/cagility/internal/compat"
 )
 
 func TestDefaultCompatMatrix(t *testing.T) {

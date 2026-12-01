@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/cagility/cagility/internal/cbom"
-	"github.com/cagility/cagility/internal/importer"
+	"github.com/omarharoun/cagility/internal/cbom"
+	"github.com/omarharoun/cagility/internal/importer"
 )
 
 type importOptions struct {

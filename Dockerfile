@@ -12,7 +12,7 @@ COPY . .
 ARG VERSION=v0.1.0
 RUN CGO_ENABLED=0 go build \
     -trimpath \
-    -ldflags="-s -w -X github.com/cagility/cagility/internal/cli.Version=${VERSION}" \
+    -ldflags="-s -w -X github.com/omarharoun/cagility/internal/cli.Version=${VERSION}" \
     -o /out/cagility \
     ./cmd/cagility
 

@@ -15,7 +15,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 // FieldError describes a single validation failure at a 1-based YAML line number.

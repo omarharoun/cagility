@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/probe"
-	"github.com/cagility/cagility/internal/selftest"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/probe"
+	"github.com/omarharoun/cagility/internal/selftest"
 )
 
 func TestSelfTestPassesNormally(t *testing.T) {

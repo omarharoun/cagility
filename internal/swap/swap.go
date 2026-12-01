@@ -18,10 +18,10 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/cagility/cagility/internal/groups"
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/probe"
-	"github.com/cagility/cagility/internal/runner"
+	"github.com/omarharoun/cagility/internal/groups"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/probe"
+	"github.com/omarharoun/cagility/internal/runner"
 )
 
 // FixedHybridWording is the required phrasing when reporting hybrid group negotiation.

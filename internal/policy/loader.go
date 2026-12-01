@@ -15,7 +15,7 @@ import (
 	yamlv3 "gopkg.in/yaml.v3"
 	sigsyaml "sigs.k8s.io/yaml"
 
-	"github.com/cagility/cagility/internal/groups"
+	"github.com/omarharoun/cagility/internal/groups"
 )
 
 // LoadFile reads and validates one or more YAML policy documents from path.

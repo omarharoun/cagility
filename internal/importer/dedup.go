@@ -13,7 +13,7 @@ import (
 
 	cdx "github.com/CycloneDX/cyclonedx-go"
 
-	"github.com/cagility/cagility/internal/groups"
+	"github.com/omarharoun/cagility/internal/groups"
 )
 
 const (

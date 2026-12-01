@@ -15,8 +15,8 @@ import (
 	cdx "github.com/CycloneDX/cyclonedx-go"
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/cagility/cagility/internal/cbom"
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/cbom"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 var updateGolden = flag.Bool("update", false, "update golden files")

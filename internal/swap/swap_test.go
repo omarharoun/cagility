@@ -14,10 +14,10 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/probe"
-	"github.com/cagility/cagility/internal/swap"
-	"github.com/cagility/cagility/internal/testutil"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/probe"
+	"github.com/omarharoun/cagility/internal/swap"
+	"github.com/omarharoun/cagility/internal/testutil"
 )
 
 func closedLocalhostPort(t *testing.T) (string, int) {

@@ -15,9 +15,9 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
 
-	"github.com/cagility/cagility/internal/planner"
-	"github.com/cagility/cagility/internal/probe"
-	"github.com/cagility/cagility/internal/selftest"
+	"github.com/omarharoun/cagility/internal/planner"
+	"github.com/omarharoun/cagility/internal/probe"
+	"github.com/omarharoun/cagility/internal/selftest"
 )
 
 // Exit codes defined by the cagility v0.1 specification.

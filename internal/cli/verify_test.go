@@ -25,13 +25,13 @@ import (
 	"k8s.io/client-go/kubernetes"
 	kubefake "k8s.io/client-go/kubernetes/fake"
 
-	"github.com/cagility/cagility/internal/cbom"
-	"github.com/cagility/cagility/internal/cli"
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/probe"
-	"github.com/cagility/cagility/internal/report"
-	"github.com/cagility/cagility/internal/selftest"
-	"github.com/cagility/cagility/internal/testutil"
+	"github.com/omarharoun/cagility/internal/cbom"
+	"github.com/omarharoun/cagility/internal/cli"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/probe"
+	"github.com/omarharoun/cagility/internal/report"
+	"github.com/omarharoun/cagility/internal/selftest"
+	"github.com/omarharoun/cagility/internal/testutil"
 )
 
 func schemaDirPath() string {

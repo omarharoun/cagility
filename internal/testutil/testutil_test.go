@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cagility/cagility/internal/testutil"
+	"github.com/omarharoun/cagility/internal/testutil"
 )
 
 func TestGenerateSelfSignedCert(t *testing.T) {

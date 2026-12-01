@@ -22,7 +22,7 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/tools/clientcmd"
 
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 const (

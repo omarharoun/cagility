@@ -24,9 +24,9 @@ import (
 	"k8s.io/client-go/kubernetes"
 	sigsyaml "sigs.k8s.io/yaml"
 
-	"github.com/cagility/cagility/internal/adapter"
-	"github.com/cagility/cagility/internal/compat"
-	"github.com/cagility/cagility/internal/groups"
+	"github.com/omarharoun/cagility/internal/adapter"
+	"github.com/omarharoun/cagility/internal/compat"
+	"github.com/omarharoun/cagility/internal/groups"
 )
 
 const (

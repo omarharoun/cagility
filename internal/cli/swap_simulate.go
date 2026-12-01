@@ -13,8 +13,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/cagility/cagility/internal/runner"
-	"github.com/cagility/cagility/internal/swap"
+	"github.com/omarharoun/cagility/internal/runner"
+	"github.com/omarharoun/cagility/internal/swap"
 )
 
 type swapSimulateOptions struct {

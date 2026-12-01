@@ -5,7 +5,7 @@ package probe
 import (
 	"slices"
 
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 // ApplyCrossModeFlags enriches observations with flags derived by comparing probe modes

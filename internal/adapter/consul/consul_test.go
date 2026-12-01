@@ -18,8 +18,8 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	dynfake "k8s.io/client-go/dynamic/fake"
 
-	"github.com/cagility/cagility/internal/adapter"
-	"github.com/cagility/cagility/internal/adapter/consul"
+	"github.com/omarharoun/cagility/internal/adapter"
+	"github.com/omarharoun/cagility/internal/adapter/consul"
 )
 
 var _ adapter.Adapter = (*consul.Adapter)(nil)

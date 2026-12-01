@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cagility/cagility/internal/cli"
+	"github.com/omarharoun/cagility/internal/cli"
 )
 
 func TestVersionCommand(t *testing.T) {

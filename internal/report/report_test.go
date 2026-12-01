@@ -13,8 +13,8 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/report"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/report"
 )
 
 var updateGolden = flag.Bool("update", false, "update golden files")

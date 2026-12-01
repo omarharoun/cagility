@@ -14,13 +14,13 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
 
-	"github.com/cagility/cagility/internal/adapter"
-	"github.com/cagility/cagility/internal/adapter/consul"
-	"github.com/cagility/cagility/internal/adapter/istio"
-	"github.com/cagility/cagility/internal/adapter/opensslpolicy"
-	"github.com/cagility/cagility/internal/adapter/prbot"
-	"github.com/cagility/cagility/internal/compat"
-	"github.com/cagility/cagility/internal/discover"
+	"github.com/omarharoun/cagility/internal/adapter"
+	"github.com/omarharoun/cagility/internal/adapter/consul"
+	"github.com/omarharoun/cagility/internal/adapter/istio"
+	"github.com/omarharoun/cagility/internal/adapter/opensslpolicy"
+	"github.com/omarharoun/cagility/internal/adapter/prbot"
+	"github.com/omarharoun/cagility/internal/compat"
+	"github.com/omarharoun/cagility/internal/discover"
 )
 
 func checkGoRuntimeCompat(goVersion string, stderr io.Writer) {

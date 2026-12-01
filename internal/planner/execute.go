@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cagility/cagility/internal/adapter"
-	"github.com/cagility/cagility/internal/compat"
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/probe"
+	"github.com/omarharoun/cagility/internal/adapter"
+	"github.com/omarharoun/cagility/internal/compat"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/probe"
 )
 
 // ExecuteOption configures how Execute runs a RolloutPlan.

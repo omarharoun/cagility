@@ -17,9 +17,9 @@ import (
 
 	cdx "github.com/CycloneDX/cyclonedx-go"
 
-	"github.com/cagility/cagility/internal/groups"
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/report"
+	"github.com/omarharoun/cagility/internal/groups"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/report"
 )
 
 const (

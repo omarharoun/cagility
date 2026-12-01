@@ -10,7 +10,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 // FixedHybridWording is the mandatory phrasing describing negotiated-hybrid results.

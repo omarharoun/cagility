@@ -18,14 +18,14 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/cagility/cagility/internal/adapter"
-	"github.com/cagility/cagility/internal/adapter/consul"
-	"github.com/cagility/cagility/internal/adapter/istio"
-	"github.com/cagility/cagility/internal/adapter/opensslpolicy"
-	"github.com/cagility/cagility/internal/adapter/prbot"
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/planner"
-	"github.com/cagility/cagility/internal/policy"
+	"github.com/omarharoun/cagility/internal/adapter"
+	"github.com/omarharoun/cagility/internal/adapter/consul"
+	"github.com/omarharoun/cagility/internal/adapter/istio"
+	"github.com/omarharoun/cagility/internal/adapter/opensslpolicy"
+	"github.com/omarharoun/cagility/internal/adapter/prbot"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/planner"
+	"github.com/omarharoun/cagility/internal/policy"
 )
 
 type planOptions struct {

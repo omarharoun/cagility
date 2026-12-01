@@ -10,11 +10,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/cagility/cagility/internal/adapter"
-	"github.com/cagility/cagility/internal/adapter/opensslpolicy"
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/planner"
-	"github.com/cagility/cagility/internal/probe"
+	"github.com/omarharoun/cagility/internal/adapter"
+	"github.com/omarharoun/cagility/internal/adapter/opensslpolicy"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/planner"
+	"github.com/omarharoun/cagility/internal/probe"
 )
 
 type applyOptions struct {

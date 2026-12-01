@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 // SortObservations stably sorts observations in-place by canonical target

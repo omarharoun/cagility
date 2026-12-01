@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cagility/cagility/internal/groups"
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/groups"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 // DefaultTimeout is applied to a probe when the caller context has no deadline.

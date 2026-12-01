@@ -8,7 +8,7 @@ VERSION ?= v0.1.0-dev
 
 build:
 	@mkdir -p ./bin
-	PATH="$(TOOLCHAIN_PATH)" CGO_ENABLED=0 go build -ldflags "-X github.com/cagility/cagility/internal/cli.Version=$(VERSION)" -o $(BINARY) ./cmd/cagility
+	PATH="$(TOOLCHAIN_PATH)" CGO_ENABLED=0 go build -ldflags "-X github.com/omarharoun/cagility/internal/cli.Version=$(VERSION)" -o $(BINARY) ./cmd/cagility
 
 test:
 	PATH="$(TOOLCHAIN_PATH)" go test -race -count=1 ./...

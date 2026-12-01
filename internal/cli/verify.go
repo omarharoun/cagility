@@ -13,14 +13,14 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/cagility/cagility/internal/cbom"
-	"github.com/cagility/cagility/internal/discover"
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/policy"
-	"github.com/cagility/cagility/internal/probe"
-	"github.com/cagility/cagility/internal/report"
-	"github.com/cagility/cagility/internal/runner"
-	"github.com/cagility/cagility/internal/selftest"
+	"github.com/omarharoun/cagility/internal/cbom"
+	"github.com/omarharoun/cagility/internal/discover"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/policy"
+	"github.com/omarharoun/cagility/internal/probe"
+	"github.com/omarharoun/cagility/internal/report"
+	"github.com/omarharoun/cagility/internal/runner"
+	"github.com/omarharoun/cagility/internal/selftest"
 )
 
 type verifyOptions struct {

@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 const (

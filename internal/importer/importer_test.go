@@ -14,9 +14,9 @@ import (
 	cdx "github.com/CycloneDX/cyclonedx-go"
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/cagility/cagility/internal/cbom"
-	"github.com/cagility/cagility/internal/importer"
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/cbom"
+	"github.com/omarharoun/cagility/internal/importer"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 func TestLoadCBOMAndFile(t *testing.T) {

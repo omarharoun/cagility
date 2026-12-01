@@ -11,8 +11,8 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/policy"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/policy"
 )
 
 func TestLoadFileSamplePolicies(t *testing.T) {

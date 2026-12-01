@@ -17,12 +17,12 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/cagility/cagility/internal/adapter"
-	"github.com/cagility/cagility/internal/model"
-	"github.com/cagility/cagility/internal/planner"
-	"github.com/cagility/cagility/internal/policy"
-	"github.com/cagility/cagility/internal/probe"
-	"github.com/cagility/cagility/internal/testutil"
+	"github.com/omarharoun/cagility/internal/adapter"
+	"github.com/omarharoun/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/planner"
+	"github.com/omarharoun/cagility/internal/policy"
+	"github.com/omarharoun/cagility/internal/probe"
+	"github.com/omarharoun/cagility/internal/testutil"
 )
 
 type mockAdapter struct {

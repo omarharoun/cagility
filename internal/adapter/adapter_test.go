@@ -11,7 +11,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"github.com/cagility/cagility/internal/adapter"
+	"github.com/omarharoun/cagility/internal/adapter"
 )
 
 type stubAdapter struct {

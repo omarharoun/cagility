@@ -1,4 +1,4 @@
-module github.com/cagility/cagility
+module github.com/omarharoun/cagility
 
 go 1.27.4
 

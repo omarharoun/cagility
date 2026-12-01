@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cagility/cagility/internal/groups"
-	"github.com/cagility/cagility/internal/model"
+	"github.com/omarharoun/cagility/internal/groups"
+	"github.com/omarharoun/cagility/internal/model"
 )
 
 // PassingHybridReason is the fixed report wording for passing hybrid key-exchange checks.
