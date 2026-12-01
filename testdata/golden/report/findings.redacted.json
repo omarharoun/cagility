@@ -1,0 +1,38 @@
+[
+  {
+    "id": "find-checkout-fail",
+    "observationId": "obs-checkout-pq",
+    "policyId": "tier1-hybrid-kex",
+    "ruleId": "kex-hybrid-required",
+    "status": "fail",
+    "severity": "high",
+    "reason": "redacted-29aa6ef5300b:8443 negotiated classical X25519 instead of hybrid."
+  },
+  {
+    "id": "find-legacy-waived",
+    "observationId": "obs-legacy-pq",
+    "policyId": "tier1-hybrid-kex",
+    "ruleId": "kex-hybrid-required",
+    "status": "waived",
+    "severity": "high",
+    "reason": "Waived for redacted-a888c93e5e1a:8443: Vendor appliance, ticket SEC-1234."
+  },
+  {
+    "id": "find-middlebox-unknown",
+    "observationId": "obs-middlebox-pq",
+    "policyId": "tier1-hybrid-kex",
+    "ruleId": "kex-hybrid-required",
+    "status": "unknown",
+    "severity": "high",
+    "reason": "Probe to redacted-02b6e03f4d5f (redacted-2bbeefdb11b3:443) failed during handshake."
+  },
+  {
+    "id": "find-payments-pass",
+    "observationId": "obs-payments-pq",
+    "policyId": "tier1-hybrid-kex",
+    "ruleId": "kex-hybrid-required",
+    "status": "pass",
+    "severity": "high",
+    "reason": "Server selects hybrid for PQ-capable clients (X25519MLKEM768)."
+  }
+]

@@ -1,0 +1,8 @@
+TARGET                            MODE            OUTCOME               GROUP                    CERT                       POLICY   NOTES
+checkout-api.payments.svc:8443    pq-offered      negotiated-classical  X25519 (0x001D)          ECDSA-P256 / ECDSA-SHA256  fail     -
+edge-gateway.edge.svc:443         pq-offered      handshake-failed      -                        -                          unknown  possible-clienthello-size-issue; dial edge.external.example:443: EOF during TLS handshake
+edge-gateway.edge.svc:443         classical-only  negotiated-classical  X25519 (0x001D)          ECDSA-P256 / ECDSA-SHA256  -        -
+legacy-billing.payments.svc:8443  pq-offered      negotiated-classical  X25519 (0x001D)          RSA-2048 / SHA256-RSA      waived   -
+payments-api.payments.svc:8443    pq-offered      negotiated-hybrid     X25519MLKEM768 (0x11EC)  ECDSA-P256 / ECDSA-SHA256  pass     server selects hybrid for PQ-capable clients
+
+Note: server selects hybrid for PQ-capable clients.
