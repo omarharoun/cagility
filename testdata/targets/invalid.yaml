@@ -1,0 +1,14 @@
+- port: 443
+  namespace: payments
+- host: ""
+  port: 0
+- host: [bad, list]
+  port: "443"
+  sni:
+    nested: true
+  labels:
+    - invalid
+  unknownField: value
+- "not-a-mapping"
+- host: valid.example
+  port: 70000
