@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "components": [
+    {
+      "bom-ref": "alg-x25519-source",
+      "type": "cryptographic-asset",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "bom-ref": "occ-server-tls-13",
+            "location": "server/tls.go",
+            "line": 13,
+            "symbol": "NewTLSConfig",
+            "additionalContext": "CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256}"
+          }
+        ]
+      }
+    },
+    {
+      "bom-ref": "non-go-asset",
+      "type": "cryptographic-asset",
+      "name": "P-256",
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "deploy/nginx.conf",
+            "line": 8
+          }
+        ]
+      }
+    }
+  ]
+}
