@@ -2,6 +2,34 @@
 
 All notable changes to `cagility` will be documented in this file.
 
+## [0.5.0] - 2026-12-01
+
+### Added
+- **`pr-bot` Adapter (`internal/adapter/prbot`)**: Reads CycloneDX CBOM `evidence.occurrences` and scans Go ASTs (`go/parser`, `go/ast`, `go/format`) for hardcoded classical `CurvePreferences`, validates `go.mod` Go versions against `compat.yaml`, creates deterministic PR branches (`cagility/pq-curvepreferences`) and `pr-bundle.json`/`.patch` artifacts in `pr` mode, supports approved `direct` mode, and restores exact file bytes and git state on `Rollback`.
+- **CLI Integration & v0.5 Gate (`internal/cli`)**: Wired `--repo` and `--cbom` flags into `cagility plan`, `cagility apply`, and `cagility rollback`, plus end-to-end `TestV05GatePRBotCLI` verifying `go vet ./...`, `go test -race ./...`, and byte-for-byte rollback.
+
+## [0.4.0] - 2026-12-01
+
+### Added
+- **Swap Simulator (`internal/swap`)**: Read-only simulation (`swap.Simulate`) that removes a retired key-exchange group from offered ClientHello curves, classifies `will-succeed` / `will-fail` / `unknown`, and writes deterministic JSON and terminal summary tables using `"server selects hybrid for PQ-capable clients"`.
+- **`openssl-policy` Adapter (`internal/adapter/opensslpolicy`)**: Inspects `openssl.cnf` and `.pmod` files, checks OpenSSL compatibility (`>=3.5.0`), generates unified patches (`openssl.cnf.patch`), `update-crypto-policies` modules (`cagility-pq.pmod`), and Ansible playbook snippets (`ansible-openssl-pq.yml`) in `pr` mode, unconditionally rejects `direct` mode, and restores or cleans up artifacts on `Rollback`.
+- **CLI Integration & v0.4 Gate (`internal/cli`)**: Added `cagility swap-simulate` command and `TestV04GateSwapSimulateAndOpenSSLPolicyCLI`.
+
+## [0.3.0] - 2026-12-01
+
+### Added
+- **Compatibility Matrix & Adapter Contract (`internal/compat`, `internal/adapter`)**: Embedded `compat.yaml` matrix for Go, Envoy, Istio, Consul, and OpenSSL with fail-closed version checking, shared `Adapter` interface, unified diff helper, and `ValidateApplyAuth` guard; wired non-fatal Go runtime compatibility warning into `cagility verify`.
+- **Istio & Consul Adapters (`internal/adapter/istio`, `internal/adapter/consul`)**: Discovery, pure planning, idempotent `pr`/`direct` application, and exact-state rollback across Istio ConfigMaps/manifests and Consul Mesh CRDs/agent JSON & HCL configs.
+- **Wave Planner & Orchestrator (`internal/planner`)**: Pure deterministic `BuildPlan` with `cagility.example/data-lifetime` and exposure ranking, non-production wave first and batched production waves, classical fallback retention unless forbidden by policy, and `Execute` orchestration with compat/`pq-only` dependency prechecks, post-apply TLS re-probes, and automatic rollback on postcheck failure.
+- **CLI Integration & v0.3 Gate (`internal/cli`)**: Added `cagility plan`, `cagility apply`, and `cagility rollback` commands and `TestV03GatePlanApplyRollbackCLI`.
+
+## [0.2.0] - 2026-12-01
+
+### Added
+- **CBOMkit Importer & Merger (`internal/importer`)**: Parses CycloneDX 1.6 and 1.7 CBOM documents and deterministically merges them with live `cagility` CBOMs into a single CycloneDX 1.7 CBOM with deduplicated services, protocols, and algorithms, `cagility:source` provenance tags, preserved `evidence.occurrences`, and rewritten dependency edges.
+- **Embedded CycloneDX 1.7 Schema Validation (`internal/cbom`)**: Added offline `cbom.ValidateJSON` using embedded CycloneDX 1.7 JSON schemas.
+- **CLI Integration & v0.2 Gate (`internal/cli`)**: Added `cagility import` command (`--cbomkit`, `--live`, `--out`) and `TestV02GateImportCLI`.
+
 ## [0.1.0] - 2026-12-01
 
 ### Added

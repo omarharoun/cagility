@@ -637,3 +637,44 @@ func TestVerifyKubeContextEndToEnd(t *testing.T) {
 		t.Fatalf("cbom.json schema validation failed: %v", err)
 	}
 }
+
+func TestVerifyGoRuntimeCompatWarning(t *testing.T) {
+	t.Parallel()
+
+	cert, err := testutil.GenerateSelfSignedCert(testutil.CertConfig{KeyType: testutil.CertKeyECDSAP256})
+	if err != nil {
+		t.Fatalf("generate cert: %v", err)
+	}
+	srv, err := testutil.StartTLSServer(testutil.TLSServerConfig{
+		CurvePreferences: []tls.CurveID{tls.X25519MLKEM768},
+		MinVersion:       tls.VersionTLS13,
+		MaxVersion:       tls.VersionTLS13,
+		Certificates:     []tls.Certificate{cert.Certificate},
+	})
+	if err != nil {
+		t.Fatalf("start server: %v", err)
+	}
+	t.Cleanup(func() { _ = srv.Close() })
+
+	tmpDir := t.TempDir()
+	targetsPath := writeTestFile(t, tmpDir, "targets.yaml", fmt.Sprintf(
+		"- host: %s\n  port: %d\n  sni: localhost\n",
+		srv.Host(), srv.Port(),
+	))
+
+	var stdout, stderr bytes.Buffer
+	code := cli.ExecuteContext(
+		context.Background(),
+		[]string{"verify", "--targets", targetsPath},
+		&stdout,
+		&stderr,
+		cli.WithClock(fixedClock()),
+		cli.WithGoVersion("go1.23.0"),
+	)
+	if code != cli.ExitPass {
+		t.Fatalf("expected exit code %d, got %d (stderr: %s)", cli.ExitPass, code, stderr.String())
+	}
+	if !strings.Contains(stderr.String(), "warning:") || !strings.Contains(stderr.String(), "X25519MLKEM768") {
+		t.Fatalf("expected non-fatal Go runtime compat warning on stderr, got %q", stderr.String())
+	}
+}

@@ -15,6 +15,7 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
 
+	"github.com/cagility/cagility/internal/planner"
 	"github.com/cagility/cagility/internal/probe"
 	"github.com/cagility/cagility/internal/selftest"
 )
@@ -36,9 +37,11 @@ type Option func(*cliConfig)
 type cliConfig struct {
 	selfTestOpts []selftest.Option
 	probeOpts    []probe.Option
+	plannerOpts  []planner.ExecuteOption
 	now          func() time.Time
 	redactSalt   []byte
 	kubeLoader   KubeClientLoader
+	goVersion    string
 }
 
 // WithSelfTestOptions appends options passed to selftest.Run during verify.
@@ -48,10 +51,17 @@ func WithSelfTestOptions(opts ...selftest.Option) Option {
 	}
 }
 
-// WithProbeOptions appends options passed to probe.Run during verify.
+// WithProbeOptions appends options passed to probe.Run during verify, apply, and swap-simulate.
 func WithProbeOptions(opts ...probe.Option) Option {
 	return func(c *cliConfig) {
 		c.probeOpts = append(c.probeOpts, opts...)
+	}
+}
+
+// WithPlannerExecuteOptions appends options passed to planner.Execute during apply.
+func WithPlannerExecuteOptions(opts ...planner.ExecuteOption) Option {
+	return func(c *cliConfig) {
+		c.plannerOpts = append(c.plannerOpts, opts...)
 	}
 }
 
@@ -80,6 +90,13 @@ func WithKubeClientLoader(fn KubeClientLoader) Option {
 	}
 }
 
+// WithGoVersion overrides the Go runtime version checked against compat.Default().
+func WithGoVersion(version string) Option {
+	return func(c *cliConfig) {
+		c.goVersion = version
+	}
+}
+
 type exitCodeError struct {
 	code int
 }
@@ -99,7 +116,7 @@ func NewRootCmd(stdout, stderr io.Writer, opts ...Option) *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:           "cagility",
-		Short:         "Read-only TLS 1.3 post-quantum key-exchange verifier",
+		Short:         "TLS 1.3 post-quantum key-exchange verifier, CBOM toolkit, and policy planner",
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
@@ -108,6 +125,11 @@ func NewRootCmd(stdout, stderr io.Writer, opts ...Option) *cobra.Command {
 
 	cmd.AddCommand(newVersionCmd())
 	cmd.AddCommand(newVerifyCmd(&cfg))
+	cmd.AddCommand(newImportCmd(&cfg))
+	cmd.AddCommand(newPlanCmd(&cfg))
+	cmd.AddCommand(newApplyCmd(&cfg))
+	cmd.AddCommand(newRollbackCmd(&cfg))
+	cmd.AddCommand(newSwapSimulateCmd(&cfg))
 	return cmd
 }
 

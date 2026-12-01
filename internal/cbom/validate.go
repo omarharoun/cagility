@@ -4,12 +4,16 @@ package cbom
 
 import (
 	"bytes"
+	"embed"
 	"fmt"
 	"io/fs"
 	"os"
 
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
+
+//go:embed testdata/schemas/*.json
+var embeddedSchemasFS embed.FS
 
 const (
 	cyclonedxSchemaBaseURL = "http://cyclonedx.org/schema/"
@@ -21,6 +25,16 @@ var bundledSchemaFiles = []string{
 	"cryptography-defs.schema.json",
 	"jsf-0.82.schema.json",
 	"spdx.schema.json",
+}
+
+// ValidateJSON validates a CycloneDX 1.7 CBOM JSON document offline against
+// the embedded CycloneDX 1.7 JSON schemas.
+func ValidateJSON(cbomJSON []byte) error {
+	sub, err := fs.Sub(embeddedSchemasFS, "testdata/schemas")
+	if err != nil {
+		return fmt.Errorf("open embedded CycloneDX schemas: %w", err)
+	}
+	return ValidateJSONFS(cbomJSON, sub)
 }
 
 // ValidateJSONDir validates a CycloneDX 1.7 CBOM JSON document offline against

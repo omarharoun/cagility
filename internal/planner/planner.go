@@ -428,6 +428,9 @@ func targetMatchStrings(t model.Target) []string {
 	add(t.CanonicalKey())
 	add(t.DisplayName())
 	add(t.Address())
+	if t.Port <= 0 && t.Host != "" {
+		add(t.Host)
+	}
 	if sni := t.EffectiveSNI(); sni != "" && t.Port > 0 {
 		add(net.JoinHostPort(sni, strconv.Itoa(t.Port)))
 	}

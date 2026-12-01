@@ -90,6 +90,8 @@ func runVerify(cmd *cobra.Command, opts *verifyOptions, cfg *cliConfig) error {
 		return fmt.Errorf("--timeout must be positive, got %s", opts.timeout)
 	}
 
+	checkGoRuntimeCompat(cfg.goVersion, cmd.ErrOrStderr())
+
 	if opts.skipSelfTest {
 		_, _ = fmt.Fprintln(cmd.ErrOrStderr(), "warning: --skip-selftest is set; skipping startup TLS hybrid self-test")
 	} else {
