@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"net"
 	"runtime"
+	"slices"
 	"strings"
 	"time"
 
@@ -32,12 +33,13 @@ type DialFunc func(ctx context.Context, network, addr string) (net.Conn, error)
 type Option func(*options)
 
 type options struct {
-	dial         DialFunc
-	now          func() time.Time
-	probeVersion string
-	registry     *groups.Registry
-	curveIDHook  func(tls.CurveID) tls.CurveID
-	idBucket     time.Duration
+	dial             DialFunc
+	now              func() time.Time
+	probeVersion     string
+	registry         *groups.Registry
+	curveIDHook      func(tls.CurveID) tls.CurveID
+	curvePreferences []tls.CurveID
+	idBucket         time.Duration
 }
 
 func defaultOptions() options {
@@ -103,6 +105,17 @@ func WithIDBucket(d time.Duration) Option {
 	}
 }
 
+// WithCurvePreferences overrides the TLS key-exchange groups offered in ClientHello.
+// When empty or unset, CurvePreferencesForMode(mode) is used unchanged.
+func WithCurvePreferences(curves []tls.CurveID) Option {
+	cloned := slices.Clone(curves)
+	return func(o *options) {
+		if len(cloned) > 0 {
+			o.curvePreferences = cloned
+		}
+	}
+}
+
 // CurvePreferencesForMode returns the ordered TLS key-exchange groups offered for a probe mode.
 func CurvePreferencesForMode(mode model.ProbeMode) ([]tls.CurveID, error) {
 	switch mode {
@@ -137,6 +150,9 @@ func Run(ctx context.Context, target model.Target, mode model.ProbeMode, opts ..
 		if opt != nil {
 			opt(&cfg)
 		}
+	}
+	if len(cfg.curvePreferences) > 0 {
+		curves = cfg.curvePreferences
 	}
 
 	if cfg.registry == nil {

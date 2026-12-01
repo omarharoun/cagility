@@ -409,3 +409,79 @@ func TestProbeValidationAndCancellation(t *testing.T) {
 		t.Errorf("expected context.Canceled error, got %v", err)
 	}
 }
+
+func TestProbeWithCurvePreferences(t *testing.T) {
+	t.Parallel()
+
+	t.Run("custom curve list excludes retired hybrid group", func(t *testing.T) {
+		t.Parallel()
+		srv, err := testutil.StartTLSServer(testutil.TLSServerConfig{
+			CurvePreferences: []tls.CurveID{tls.X25519MLKEM768, tls.X25519},
+			MinVersion:       tls.VersionTLS13,
+		})
+		if err != nil {
+			t.Fatalf("StartTLSServer: %v", err)
+		}
+		t.Cleanup(func() { _ = srv.Close() })
+
+		target := model.Target{Host: srv.Host(), Port: srv.Port(), SNI: "localhost"}
+
+		// Default pq-offered negotiates X25519MLKEM768.
+		obsDefault, err := probe.Run(context.Background(), target, model.ProbeModePQOffered)
+		if err != nil {
+			t.Fatalf("default probe.Run: %v", err)
+		}
+		if obsDefault.Outcome != model.OutcomeNegotiatedHybrid {
+			t.Fatalf("default Outcome = %q, want %q", obsDefault.Outcome, model.OutcomeNegotiatedHybrid)
+		}
+
+		// Offering only X25519 forces classical fallback even in pq-offered mode.
+		custom := []tls.CurveID{tls.X25519}
+		opt := probe.WithCurvePreferences(custom)
+		custom[0] = tls.X25519MLKEM768 // verify defensive clone
+
+		obsCustom, err := probe.Run(context.Background(), target, model.ProbeModePQOffered, opt)
+		if err != nil {
+			t.Fatalf("custom probe.Run: %v", err)
+		}
+		if obsCustom.Outcome != model.OutcomeNegotiatedClassical {
+			t.Fatalf("custom Outcome = %q, want %q", obsCustom.Outcome, model.OutcomeNegotiatedClassical)
+		}
+		wantGroup := &model.NegotiatedGroup{Name: "X25519", Codepoint: "0x001D"}
+		if diff := cmp.Diff(wantGroup, obsCustom.NegotiatedGroup); diff != "" {
+			t.Errorf("NegotiatedGroup mismatch (-want +got):\n%s", diff)
+		}
+
+		// Empty curve slice leaves mode default behavior unchanged.
+		obsEmpty, err := probe.Run(context.Background(), target, model.ProbeModePQOffered, probe.WithCurvePreferences(nil))
+		if err != nil {
+			t.Fatalf("nil curves probe.Run: %v", err)
+		}
+		if obsEmpty.Outcome != model.OutcomeNegotiatedHybrid {
+			t.Fatalf("nil curves Outcome = %q, want %q", obsEmpty.Outcome, model.OutcomeNegotiatedHybrid)
+		}
+	})
+
+	t.Run("custom curve list fails when server only supports excluded group", func(t *testing.T) {
+		t.Parallel()
+		srv, err := testutil.StartTLSServer(testutil.TLSServerConfig{
+			CurvePreferences: []tls.CurveID{tls.X25519MLKEM768},
+			MinVersion:       tls.VersionTLS13,
+		})
+		if err != nil {
+			t.Fatalf("StartTLSServer: %v", err)
+		}
+		t.Cleanup(func() { _ = srv.Close() })
+
+		target := model.Target{Host: srv.Host(), Port: srv.Port(), SNI: "localhost"}
+		obs, err := probe.Run(context.Background(), target, model.ProbeModePQOffered,
+			probe.WithCurvePreferences([]tls.CurveID{tls.X25519, tls.CurveP256}),
+		)
+		if err != nil {
+			t.Fatalf("probe.Run: %v", err)
+		}
+		if obs.Outcome != model.OutcomeHandshakeFailed {
+			t.Fatalf("Outcome = %q, want %q", obs.Outcome, model.OutcomeHandshakeFailed)
+		}
+	})
+}
