@@ -1,0 +1,13 @@
+# Binaries
+bin/
+*.exe
+*.test
+*.out
+
+# macOS
+.DS_Store
+.localized
+
+# Editor / IDE
+.idea/
+.vscode/
