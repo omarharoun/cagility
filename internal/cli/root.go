@@ -4,10 +4,19 @@
 package cli
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"io"
+	"slices"
+	"time"
 
 	"github.com/spf13/cobra"
+	"k8s.io/client-go/dynamic"
+	"k8s.io/client-go/kubernetes"
+
+	"github.com/cagility/cagility/internal/probe"
+	"github.com/cagility/cagility/internal/selftest"
 )
 
 // Exit codes defined by the cagility v0.1 specification.
@@ -18,8 +27,76 @@ const (
 	ExitError   = 3
 )
 
+// KubeClientLoader loads typed and dynamic Kubernetes clients for a context.
+type KubeClientLoader func(kubeContext string) (kubernetes.Interface, dynamic.Interface, error)
+
+// Option configures CLI execution dependencies for deterministic testing.
+type Option func(*cliConfig)
+
+type cliConfig struct {
+	selfTestOpts []selftest.Option
+	probeOpts    []probe.Option
+	now          func() time.Time
+	redactSalt   []byte
+	kubeLoader   KubeClientLoader
+}
+
+// WithSelfTestOptions appends options passed to selftest.Run during verify.
+func WithSelfTestOptions(opts ...selftest.Option) Option {
+	return func(c *cliConfig) {
+		c.selfTestOpts = append(c.selfTestOpts, opts...)
+	}
+}
+
+// WithProbeOptions appends options passed to probe.Run during verify.
+func WithProbeOptions(opts ...probe.Option) Option {
+	return func(c *cliConfig) {
+		c.probeOpts = append(c.probeOpts, opts...)
+	}
+}
+
+// WithClock overrides the clock used for probe timestamps, rate-limit cache, and policy evaluation.
+func WithClock(now func() time.Time) Option {
+	return func(c *cliConfig) {
+		if now != nil {
+			c.now = now
+		}
+	}
+}
+
+// WithRedactSalt overrides the salt used when --redact-hostnames is enabled.
+func WithRedactSalt(salt []byte) Option {
+	return func(c *cliConfig) {
+		c.redactSalt = slices.Clone(salt)
+	}
+}
+
+// WithKubeClientLoader overrides Kubernetes client construction for --kube-context.
+func WithKubeClientLoader(fn KubeClientLoader) Option {
+	return func(c *cliConfig) {
+		if fn != nil {
+			c.kubeLoader = fn
+		}
+	}
+}
+
+type exitCodeError struct {
+	code int
+}
+
+func (e exitCodeError) Error() string {
+	return fmt.Sprintf("exit status %d", e.code)
+}
+
 // NewRootCmd constructs the root cobra command for cagility.
-func NewRootCmd(stdout, stderr io.Writer) *cobra.Command {
+func NewRootCmd(stdout, stderr io.Writer, opts ...Option) *cobra.Command {
+	var cfg cliConfig
+	for _, opt := range opts {
+		if opt != nil {
+			opt(&cfg)
+		}
+	}
+
 	cmd := &cobra.Command{
 		Use:           "cagility",
 		Short:         "Read-only TLS 1.3 post-quantum key-exchange verifier",
@@ -30,14 +107,28 @@ func NewRootCmd(stdout, stderr io.Writer) *cobra.Command {
 	cmd.SetErr(stderr)
 
 	cmd.AddCommand(newVersionCmd())
+	cmd.AddCommand(newVerifyCmd(&cfg))
 	return cmd
 }
 
 // Execute runs the cagility CLI with the provided arguments and returns an exit code.
 func Execute(args []string, stdout, stderr io.Writer) int {
-	cmd := NewRootCmd(stdout, stderr)
+	return ExecuteContext(context.Background(), args, stdout, stderr)
+}
+
+// ExecuteContext runs the cagility CLI with a context, arguments, and optional dependencies.
+func ExecuteContext(ctx context.Context, args []string, stdout, stderr io.Writer, opts ...Option) int {
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	cmd := NewRootCmd(stdout, stderr, opts...)
 	cmd.SetArgs(args)
-	if err := cmd.Execute(); err != nil {
+
+	if err := cmd.ExecuteContext(ctx); err != nil {
+		var exitErr exitCodeError
+		if errors.As(err, &exitErr) {
+			return exitErr.code
+		}
 		_, _ = fmt.Fprintf(stderr, "error: %v\n", err)
 		return ExitError
 	}
