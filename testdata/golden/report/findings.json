@@ -1,0 +1,38 @@
+[
+  {
+    "id": "find-checkout-fail",
+    "observationId": "obs-checkout-pq",
+    "policyId": "tier1-hybrid-kex",
+    "ruleId": "kex-hybrid-required",
+    "status": "fail",
+    "severity": "high",
+    "reason": "checkout.internal.example:8443 negotiated classical X25519 instead of hybrid."
+  },
+  {
+    "id": "find-legacy-waived",
+    "observationId": "obs-legacy-pq",
+    "policyId": "tier1-hybrid-kex",
+    "ruleId": "kex-hybrid-required",
+    "status": "waived",
+    "severity": "high",
+    "reason": "Waived for legacy.payments.example:8443: Vendor appliance, ticket SEC-1234."
+  },
+  {
+    "id": "find-middlebox-unknown",
+    "observationId": "obs-middlebox-pq",
+    "policyId": "tier1-hybrid-kex",
+    "ruleId": "kex-hybrid-required",
+    "status": "unknown",
+    "severity": "high",
+    "reason": "Probe to edge-gateway (edge.external.example:443) failed during handshake."
+  },
+  {
+    "id": "find-payments-pass",
+    "observationId": "obs-payments-pq",
+    "policyId": "tier1-hybrid-kex",
+    "ruleId": "kex-hybrid-required",
+    "status": "pass",
+    "severity": "high",
+    "reason": "Server selects hybrid for PQ-capable clients (X25519MLKEM768)."
+  }
+]
