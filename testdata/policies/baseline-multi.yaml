@@ -1,0 +1,41 @@
+apiVersion: cagility.example/v1alpha1
+kind: Policy
+metadata:
+  name: org-baseline
+spec:
+  selector: {}
+  rules:
+    - id: baseline-kex
+      require:
+        keyExchange: classical-allowed
+      severity: low
+    - id: baseline-tls
+      require:
+        tlsMinVersion: "1.2"
+      severity: medium
+    - id: deny-p256
+      require:
+        deniedGroups:
+          - P-256
+      severity: medium
+---
+apiVersion: cagility.example/v1alpha1
+kind: Policy
+metadata:
+  name: payments-strict-groups
+spec:
+  selector:
+    namespaces:
+      - payments
+  rules:
+    - id: payments-hybrid-kex
+      require:
+        keyExchange: hybrid
+      severity: high
+    - id: payments-allowed-groups
+      require:
+        allowedGroups:
+          - X25519MLKEM768
+          - "0x11EB"
+          - "4589"
+      severity: high
