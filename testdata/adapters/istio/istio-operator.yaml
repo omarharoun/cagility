@@ -1,0 +1,15 @@
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+metadata:
+  name: installed-state
+  namespace: istio-system
+  labels:
+    operator.istio.io/version: 1.26.0
+spec:
+  profile: default
+  meshConfig:
+    accessLogFile: /dev/stdout
+    tlsDefaults:
+      minProtocolVersion: TLSV1_3
+      ecdhCurves:
+        - X25519
