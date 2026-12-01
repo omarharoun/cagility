@@ -1,4 +1,5 @@
-export PATH := $(HOME)/.local/go/bin:$(HOME)/go/bin:$(HOME)/.local/bin:$(PATH)
+TOOLCHAIN_PATH := $(HOME)/.local/go/bin:$(HOME)/go/bin:$(HOME)/.local/bin:$(PATH)
+export PATH := $(TOOLCHAIN_PATH)
 
 BINARY := ./bin/cagility
 VERSION ?= v0.1.0-dev
@@ -7,20 +8,20 @@ VERSION ?= v0.1.0-dev
 
 build:
 	@mkdir -p ./bin
-	CGO_ENABLED=0 go build -ldflags "-X github.com/cagility/cagility/internal/cli.Version=$(VERSION)" -o $(BINARY) ./cmd/cagility
+	PATH="$(TOOLCHAIN_PATH)" CGO_ENABLED=0 go build -ldflags "-X github.com/cagility/cagility/internal/cli.Version=$(VERSION)" -o $(BINARY) ./cmd/cagility
 
 test:
-	go test -race -count=1 ./...
+	PATH="$(TOOLCHAIN_PATH)" go test -race -count=1 ./...
 
 lint:
-	golangci-lint run
+	PATH="$(TOOLCHAIN_PATH)" golangci-lint run
 
 vuln:
-	govulncheck ./...
+	PATH="$(TOOLCHAIN_PATH)" govulncheck ./...
 
 conformance:
 	@if [ -d ./internal/probe ]; then \
-		go test -race -count=1 -tags conformance ./internal/probe/...; \
+		PATH="$(TOOLCHAIN_PATH)" go test -race -count=1 -tags conformance ./internal/probe/...; \
 	else \
 		echo "internal/probe not yet present; skipping conformance tests"; \
 	fi
