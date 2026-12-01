@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: istio
+  namespace: istio-system
+  labels:
+    app.kubernetes.io/part-of: istio
+    operator.istio.io/version: 1.25.2
+  annotations:
+    cagility.example/envoy-version: 1.33.1
+data:
+  mesh: |
+    # Istio mesh configuration
+    accessLogFile: /dev/stdout
+    enableTracing: true
+    tlsDefaults:
+      minProtocolVersion: TLSV1_3
+      ecdhCurves:
+        - X25519
+        - P-256
+  meshNetworks: "networks: {}"
