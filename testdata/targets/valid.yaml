@@ -1,0 +1,15 @@
+- host: checkout.payments.svc
+  port: 8443
+  sni: checkout.payments.example
+  namespace: payments
+  service: checkout
+  labels:
+    tier: "1"
+    team: core-payments
+- host: edge-gw.edge.svc
+  port: 443
+  namespace: edge
+  service: edge-gw
+- host: 127.0.0.1
+  port: 9443
+  sni: localhost
