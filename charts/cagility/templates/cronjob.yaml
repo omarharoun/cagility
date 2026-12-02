@@ -1,0 +1,133 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ include "cagility.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cagility.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  concurrencyPolicy: {{ .Values.concurrencyPolicy }}
+  successfulJobsHistoryLimit: {{ .Values.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.failedJobsHistoryLimit }}
+  suspend: {{ .Values.suspend }}
+  {{- if .Values.startingDeadlineSeconds }}
+  startingDeadlineSeconds: {{ .Values.startingDeadlineSeconds }}
+  {{- end }}
+  jobTemplate:
+    metadata:
+      labels:
+        {{- include "cagility.labels" . | nindent 8 }}
+    spec:
+      backoffLimit: {{ .Values.backoffLimit }}
+      {{- if not (kindIs "invalid" .Values.ttlSecondsAfterFinished) }}
+      ttlSecondsAfterFinished: {{ .Values.ttlSecondsAfterFinished }}
+      {{- end }}
+      template:
+        metadata:
+          {{- with .Values.podAnnotations }}
+          annotations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          labels:
+            {{- include "cagility.selectorLabels" . | nindent 12 }}
+            {{- with .Values.podLabels }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+        spec:
+          restartPolicy: Never
+          serviceAccountName: {{ include "cagility.serviceAccountName" . }}
+          automountServiceAccountToken: {{ .Values.serviceAccount.automountServiceAccountToken }}
+          {{- with .Values.imagePullSecrets }}
+          imagePullSecrets:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          securityContext:
+            {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: cagility
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+              imagePullPolicy: {{ .Values.image.pullPolicy }}
+              args:
+                - verify
+                - --kube
+                {{- if .Values.verifier.namespaces }}
+                - --namespaces
+                - {{ join "," .Values.verifier.namespaces | quote }}
+                {{- end }}
+                {{- if .Values.policy.enabled }}
+                - --policy
+                - /etc/cagility/policy.yaml
+                {{- end }}
+                {{- if .Values.verifier.strict }}
+                - --strict
+                {{- end }}
+                {{- if .Values.verifier.redactHostnames }}
+                - --redact-hostnames
+                {{- end }}
+                {{- if .Values.verifier.format }}
+                - --format
+                - {{ .Values.verifier.format | quote }}
+                {{- end }}
+                - --concurrency
+                - {{ .Values.verifier.concurrency | toString | quote }}
+                - --timeout
+                - {{ .Values.verifier.timeout | quote }}
+                {{- if .Values.verifier.outDir }}
+                - --out
+                - {{ .Values.verifier.outDir | quote }}
+                {{- else if .Values.outputVolume.enabled }}
+                - --out
+                - {{ .Values.outputVolume.mountPath | quote }}
+                {{- end }}
+                {{- range .Values.verifier.extraArgs }}
+                - {{ . | quote }}
+                {{- end }}
+              securityContext:
+                {{- toYaml .Values.securityContext | nindent 16 }}
+              resources:
+                {{- toYaml .Values.resources | nindent 16 }}
+              {{- if or .Values.policy.enabled .Values.outputVolume.enabled }}
+              volumeMounts:
+                {{- if .Values.policy.enabled }}
+                - name: policy
+                  mountPath: /etc/cagility
+                  readOnly: true
+                {{- end }}
+                {{- if .Values.outputVolume.enabled }}
+                - name: output
+                  mountPath: {{ .Values.outputVolume.mountPath }}
+                {{- end }}
+              {{- end }}
+          {{- if or .Values.policy.enabled .Values.outputVolume.enabled }}
+          volumes:
+            {{- if .Values.policy.enabled }}
+            - name: policy
+              configMap:
+                name: {{ include "cagility.policyConfigMapName" . }}
+                items:
+                  - key: policy.yaml
+                    path: policy.yaml
+            {{- end }}
+            {{- if .Values.outputVolume.enabled }}
+            - name: output
+              {{- if .Values.outputVolume.existingClaim }}
+              persistentVolumeClaim:
+                claimName: {{ .Values.outputVolume.existingClaim }}
+              {{- else }}
+              emptyDir: {}
+              {{- end }}
+            {{- end }}
+          {{- end }}
+          {{- with .Values.nodeSelector }}
+          nodeSelector:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.affinity }}
+          affinity:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.tolerations }}
+          tolerations:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

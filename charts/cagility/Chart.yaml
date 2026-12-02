@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: cagility
+description: Read-only Kubernetes CronJob to verify whether TLS 1.3 endpoints select hybrid post-quantum key exchange for PQ-capable clients
+type: application
+version: 0.5.0
+appVersion: "v0.5.0"
+home: https://cagility.io
+sources:
+  - https://github.com/omarharoun/cagility
+keywords:
+  - tls
+  - post-quantum
+  - pqc
+  - ml-kem
+  - cbom
+  - cyclonedx
+annotations:
+  licenses: Apache-2.0
