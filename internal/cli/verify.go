@@ -4,6 +4,7 @@ package cli
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -23,12 +24,21 @@ import (
 	"github.com/omarharoun/cagility/internal/selftest"
 )
 
+const (
+	formatTable    = "table"
+	formatJSON     = "json"
+	formatMarkdown = "markdown"
+	formatSARIF    = "sarif"
+)
+
 type verifyOptions struct {
 	targets         string
+	kube            bool
 	kubeContext     string
 	namespaces      []string
 	policyPath      string
 	outDir          string
+	format          string
 	strict          bool
 	redactHostnames bool
 	skipSelfTest    bool
@@ -36,27 +46,47 @@ type verifyOptions struct {
 	timeout         time.Duration
 }
 
+type verifyJSONOutput struct {
+	Note         string              `json:"note"`
+	Observations []model.Observation `json:"observations"`
+	Findings     []model.Finding     `json:"findings"`
+}
+
 func newVerifyCmd(cfg *cliConfig) *cobra.Command {
 	opts := verifyOptions{
+		format:      formatTable,
 		concurrency: runner.DefaultConcurrency,
 		timeout:     runner.DefaultProbeTimeout,
 	}
 
 	cmd := &cobra.Command{
-		Use:   "verify",
+		Use:   "verify [host[:port] ...]",
 		Short: "Probe TLS 1.3 endpoints and evaluate post-quantum key-exchange policy",
-		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			return runVerify(cmd, &opts, cfg)
+		Example: `  # Probe endpoints directly (default port 443)
+  cagility verify example.com api.example.com:8443
+
+  # Pipe newline-delimited targets or YAML from stdin
+  printf "example.com\napi.example.com:8443\n" | cagility verify --targets -
+
+  # Evaluate policy and emit SARIF 2.1.0 for GitHub Code Scanning
+  cagility verify --targets targets.yaml --policy policy.yaml --format sarif
+
+  # Read-only Kubernetes discovery using default kubeconfig or in-cluster config
+  cagility verify --kube --namespaces payments --out ./out`,
+		Args: cobra.ArbitraryArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			return runVerify(cmd, args, &opts, cfg)
 		},
 	}
 
 	flags := cmd.Flags()
-	flags.StringVar(&opts.targets, "targets", "", "Path to YAML targets file")
+	flags.StringVar(&opts.targets, "targets", "", "Path to YAML targets file, or '-' to read YAML or host[:port] lines from stdin")
+	flags.BoolVar(&opts.kube, "kube", false, "Enable read-only Kubernetes target discovery using default kubeconfig or in-cluster config")
 	flags.StringVar(&opts.kubeContext, "kube-context", "", "Kubernetes context for read-only target discovery")
 	flags.StringSliceVar(&opts.namespaces, "namespaces", nil, "Comma-separated namespace allowlist")
 	flags.StringVar(&opts.policyPath, "policy", "", "Path to YAML policy file")
-	flags.StringVar(&opts.outDir, "out", "", "Output directory for observations.jsonl, findings.json, and cbom.json")
+	flags.StringVar(&opts.outDir, "out", "", "Output directory for observations.jsonl, findings.json, cbom.json, findings.sarif, and summary.md")
+	flags.StringVar(&opts.format, "format", formatTable, "Stdout output format (table, json, markdown, sarif)")
 	flags.BoolVar(&opts.strict, "strict", false, "Exit with code 2 when any observation or finding is unknown")
 	flags.BoolVar(&opts.redactHostnames, "redact-hostnames", false, "Replace hostnames and service names with a salted hash in all outputs")
 	flags.BoolVar(&opts.skipSelfTest, "skip-selftest", false, "Skip startup hybrid TLS self-test (for debugging only)")
@@ -66,7 +96,7 @@ func newVerifyCmd(cfg *cliConfig) *cobra.Command {
 	return cmd
 }
 
-func runVerify(cmd *cobra.Command, opts *verifyOptions, cfg *cliConfig) error {
+func runVerify(cmd *cobra.Command, args []string, opts *verifyOptions, cfg *cliConfig) error {
 	ctx := cmd.Context()
 	if ctx == nil {
 		ctx = context.Background()
@@ -74,14 +104,30 @@ func runVerify(cmd *cobra.Command, opts *verifyOptions, cfg *cliConfig) error {
 
 	targetsPath := strings.TrimSpace(opts.targets)
 	kubeContext := strings.TrimSpace(opts.kubeContext)
+	hasPositional := len(args) > 0
 	hasTargets := targetsPath != ""
-	hasKube := kubeContext != "" || cmd.Flags().Changed("kube-context")
+	hasKube := opts.kube || kubeContext != "" || cmd.Flags().Changed("kube-context")
 
-	if !hasTargets && !hasKube {
-		return fmt.Errorf("either --targets or --kube-context is required")
+	sourceCount := 0
+	if hasPositional {
+		sourceCount++
 	}
-	if hasTargets && hasKube {
-		return fmt.Errorf("specify either --targets or --kube-context, not both")
+	if hasTargets {
+		sourceCount++
+	}
+	if hasKube {
+		sourceCount++
+	}
+	if sourceCount == 0 {
+		return fmt.Errorf("specify target host(s), --targets <file|->, --kube, or --kube-context <context>")
+	}
+	if sourceCount > 1 {
+		return fmt.Errorf("specify only one target source: positional arguments, --targets, or --kube/--kube-context")
+	}
+
+	outputFormat, err := parseVerifyFormat(opts.format)
+	if err != nil {
+		return err
 	}
 	if opts.concurrency <= 0 {
 		return fmt.Errorf("--concurrency must be positive, got %d", opts.concurrency)
@@ -103,7 +149,7 @@ func runVerify(cmd *cobra.Command, opts *verifyOptions, cfg *cliConfig) error {
 		}
 	}
 
-	targets, err := discoverTargets(ctx, hasTargets, targetsPath, kubeContext, opts.namespaces, cfg.kubeLoader)
+	targets, err := discoverTargets(ctx, args, hasTargets, targetsPath, kubeContext, opts.namespaces, cmd.InOrStdin(), cfg.kubeLoader)
 	if err != nil {
 		return err
 	}
@@ -165,14 +211,19 @@ func runVerify(cmd *cobra.Command, opts *verifyOptions, cfg *cliConfig) error {
 		report.SortFindings(findings)
 	}
 
+	sarifOpts := report.SARIFOptions{
+		ToolVersion: Version,
+		ArtifactURI: sarifArtifactURI(opts.policyPath, targetsPath),
+	}
+
 	if outDir := strings.TrimSpace(opts.outDir); outDir != "" {
-		if err := writeVerifyOutputs(outDir, observations, findings, nowFn().UTC()); err != nil {
+		if err := writeVerifyOutputs(outDir, observations, findings, nowFn().UTC(), sarifOpts); err != nil {
 			return err
 		}
 	}
 
-	if err := report.WriteSummaryTable(cmd.OutOrStdout(), observations, findings); err != nil {
-		return fmt.Errorf("write summary table: %w", err)
+	if err := writeVerifyStdout(cmd.OutOrStdout(), outputFormat, observations, findings, sarifOpts); err != nil {
+		return err
 	}
 
 	code := report.ExitCode(observations, findings, opts.strict)
@@ -182,16 +233,111 @@ func runVerify(cmd *cobra.Command, opts *verifyOptions, cfg *cliConfig) error {
 	return nil
 }
 
+func parseVerifyFormat(raw string) (string, error) {
+	format := strings.ToLower(strings.TrimSpace(raw))
+	if format == "" {
+		return formatTable, nil
+	}
+	switch format {
+	case formatTable, formatJSON, formatMarkdown, formatSARIF:
+		return format, nil
+	default:
+		return "", fmt.Errorf("invalid --format %q (expected table, json, markdown, or sarif)", raw)
+	}
+}
+
+func sarifArtifactURI(policyPath, targetsPath string) string {
+	if p := strings.TrimSpace(policyPath); p != "" {
+		return p
+	}
+	if t := strings.TrimSpace(targetsPath); t != "" && t != "-" {
+		return t
+	}
+	return "targets.yaml"
+}
+
+func writeVerifyStdout(
+	w io.Writer,
+	format string,
+	observations []model.Observation,
+	findings []model.Finding,
+	sarifOpts report.SARIFOptions,
+) error {
+	switch format {
+	case formatTable:
+		if err := report.WriteSummaryTable(w, observations, findings); err != nil {
+			return fmt.Errorf("write summary table: %w", err)
+		}
+		return nil
+	case formatJSON:
+		obsOut := observations
+		if obsOut == nil {
+			obsOut = []model.Observation{}
+		}
+		findingsOut := findings
+		if findingsOut == nil {
+			findingsOut = []model.Finding{}
+		}
+		payload := verifyJSONOutput{
+			Note:         report.FixedHybridWording,
+			Observations: obsOut,
+			Findings:     findingsOut,
+		}
+		data, err := json.MarshalIndent(payload, "", "  ")
+		if err != nil {
+			return fmt.Errorf("marshal verify JSON output: %w", err)
+		}
+		data = append(data, '\n')
+		if _, err := w.Write(data); err != nil {
+			return fmt.Errorf("write verify JSON output: %w", err)
+		}
+		return nil
+	case formatMarkdown:
+		if err := report.WriteMarkdown(w, observations, findings); err != nil {
+			return fmt.Errorf("write markdown summary: %w", err)
+		}
+		return nil
+	case formatSARIF:
+		if err := report.WriteSARIF(w, observations, findings, sarifOpts); err != nil {
+			return fmt.Errorf("write SARIF output: %w", err)
+		}
+		return nil
+	default:
+		return fmt.Errorf("unsupported --format %q", format)
+	}
+}
+
 func discoverTargets(
 	ctx context.Context,
-	fromFile bool,
+	positionalArgs []string,
+	fromTargetsFlag bool,
 	targetsPath string,
 	kubeContext string,
 	namespaces []string,
+	stdin io.Reader,
 	kubeLoader KubeClientLoader,
 ) ([]model.Target, error) {
-	if fromFile {
-		targets, err := discover.FromFile(targetsPath)
+	if len(positionalArgs) > 0 {
+		targets, err := discover.ParseTargetArgs(positionalArgs)
+		if err != nil {
+			return nil, err
+		}
+		if len(namespaces) > 0 {
+			targets = discover.FilterByNamespaces(targets, namespaces)
+		}
+		return targets, nil
+	}
+
+	if fromTargetsFlag {
+		var (
+			targets []model.Target
+			err     error
+		)
+		if targetsPath == "-" {
+			targets, err = discover.FromReader(stdin)
+		} else {
+			targets, err = discover.FromFile(targetsPath)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -222,6 +368,7 @@ func writeVerifyOutputs(
 	observations []model.Observation,
 	findings []model.Finding,
 	timestamp time.Time,
+	sarifOpts report.SARIFOptions,
 ) error {
 	cleanDir := filepath.Clean(outDir)
 	if err := os.MkdirAll(cleanDir, 0o750); err != nil {
@@ -247,6 +394,18 @@ func writeVerifyOutputs(
 			cbom.WithToolVersion(Version),
 			cbom.WithTimestamp(timestamp),
 		)
+	}); err != nil {
+		return err
+	}
+
+	if err := writeScopedFile(cleanDir, "findings.sarif", func(w io.Writer) error {
+		return report.WriteSARIF(w, observations, findings, sarifOpts)
+	}); err != nil {
+		return err
+	}
+
+	if err := writeScopedFile(cleanDir, "summary.md", func(w io.Writer) error {
+		return report.WriteMarkdown(w, observations, findings)
 	}); err != nil {
 		return err
 	}
