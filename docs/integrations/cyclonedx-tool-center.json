@@ -1,0 +1,34 @@
+{
+  "$schema": "https://cyclonedx.org/schema/tool-center-v2.tool.schema.json",
+  "specVersion": "2.0",
+  "tool": {
+    "name": "cagility",
+    "publisher": "cagility maintainers",
+    "description": "Read-only TLS 1.3 verifier that proves whether a server selects hybrid post-quantum key exchange for PQ-capable clients, evaluates policy, merges CBOMkit scans, and emits schema-validated CycloneDX 1.7 CBOMs.",
+    "website_url": "https://github.com/omarharoun/cagility",
+    "repository_url": "https://github.com/omarharoun/cagility",
+    "availability": [
+      "OPEN_SOURCE"
+    ],
+    "capabilities": [
+      "CBOM"
+    ],
+    "functions": [
+      "AUTHORING",
+      "ANALYSIS",
+      "TRANSFORM"
+    ],
+    "packaging": [
+      "APPLICATION",
+      "CONTAINER_IMAGE"
+    ],
+    "platform": [
+      "LINUX",
+      "MAC",
+      "WINDOWS"
+    ],
+    "lifecycle": [
+      "OPERATIONS"
+    ]
+  }
+}

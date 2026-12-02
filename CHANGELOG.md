@@ -2,6 +2,27 @@
 
 All notable changes to `cagility` will be documented in this file.
 
+## [Unreleased]
+
+### Security
+- **Fail-closed `--allow-direct` guard (`internal/cli/apply.go`)**: Fixed `cagility apply --mode direct` so direct mutations strictly require **both** `--allow-direct` and `--approve <identity>`, failing closed with exit code `3` if either flag is omitted.
+
+### Added
+- **Zero-config CLI UX (`internal/cli/verify.go`, `internal/discover/targets_parse.go`)**: Added positional endpoint arguments (`cagility verify example.com api.example.com:8443`, default port `443`, `SNI = host`), stdin piping (`--targets -` accepting YAML or newline-delimited `host[:port]`), `--kube` shorthand using default kubeconfig / `InClusterConfig`, and concise Cobra `Example:` blocks across subcommands.
+- **SARIF 2.1.0 & Markdown Reports (`internal/report`)**: Added `--format table|json|markdown|sarif` on `cagility verify` and emitted `findings.sarif` (GitHub Code Scanning compatible) and `summary.md` (`$GITHUB_STEP_SUMMARY` compatible) alongside `observations.jsonl`, `findings.json`, and `cbom.json` when `--out` is set.
+- **`swap-simulate` Hardening (`internal/cli/swap_simulate.go`)**: Wired Go runtime compatibility check, fail-closed startup hybrid TLS self-test (`--skip-selftest` available with warning), and `--redact-hostnames` support into `cagility swap-simulate`.
+- **Distribution, CI & Kubernetes Packaging**: Added GoReleaser v2 config (`.goreleaser.yaml`) with multi-arch binaries, SBOMs, keyless Cosign signing, and Homebrew tap config; multi-arch GHCR container publishing and build provenance attestations (`actions/attest-build-provenance`) in `.github/workflows/release.yml`; reusable composite GitHub Action (`action.yml`); read-only Helm CronJob chart (`charts/cagility`); and `kubectl` Krew manifest (`packaging/krew/cagility.yaml`).
+- **Ecosystem Integration Kits (`docs/integrations/`, `docs/DESIGN_PARTNER_AUDIT.md`)**: Added CycloneDX Tool Center submission metadata (`cyclonedx-tool-center.json`), OWASP Dependency-Track upload recipe (`dependency-track.md`), PQCA `cbomkit-theia` + `cagility` companion workflow (`pqca-cbomkit.md`), GitHub Actions + SARIF guide (`github-action.md`), and the 30-Minute Read-Only Cluster Audit playbook (`DESIGN_PARTNER_AUDIT.md`).
+
+### Changed
+- **Canonical `cagility.io` Domain Migration**: Migrated policy `apiVersion`, Kubernetes annotations, and planner data-lifetime labels to `cagility.io` (`cagility.io/v1alpha1`, `cagility.io/probe`, `cagility.io/tls-ports`, `cagility.io/data-lifetime`) across code, test fixtures, and documentation.
+- **Documentation & Stability Tiers**: Overhauled `README.md` with a `<60s` quick start, explicit command stability tiers (`Stable` / `Beta` / `Experimental`), CI/CD & Kubernetes snippets, and tightened read-only RBAC (removing unused `namespaces` permission); updated `SECURITY.md` and `AGENTS.md` to reflect v0.1–v0.5 scope while preserving all non-negotiable wording and fail-closed rules.
+- **Version Resolution (`internal/cli/version.go`)**: Unified default dev version to `v0.5.0-dev` with `runtime/debug.ReadBuildInfo()` fallback so `go install github.com/omarharoun/cagility/cmd/cagility@v0.5.0` reports the installed tag.
+
+### Fixed
+- **`--strict` Exit-Code Handling (`internal/report/report.go`)**: Ensured `--strict` returns exit code `2` when unmatched targets have `pq-offered` outcomes of `unknown`, `handshake-failed`, or `unreachable` (even when other targets matched and passed policy), while ensuring diagnostic `pq-only` failures on classical-only servers do not trigger false exit `2`.
+- **Explicit OpenSSL Host Config (`internal/adapter/opensslpolicy`)**: Removed implicit fallback to `testdata/adapters/openssl` when `--host-config` is omitted; returns a clear error instead.
+
 ## [0.5.0] - 2026-12-01
 
 ### Added
@@ -20,7 +41,7 @@ All notable changes to `cagility` will be documented in this file.
 ### Added
 - **Compatibility Matrix & Adapter Contract (`internal/compat`, `internal/adapter`)**: Embedded `compat.yaml` matrix for Go, Envoy, Istio, Consul, and OpenSSL with fail-closed version checking, shared `Adapter` interface, unified diff helper, and `ValidateApplyAuth` guard; wired non-fatal Go runtime compatibility warning into `cagility verify`.
 - **Istio & Consul Adapters (`internal/adapter/istio`, `internal/adapter/consul`)**: Discovery, pure planning, idempotent `pr`/`direct` application, and exact-state rollback across Istio ConfigMaps/manifests and Consul Mesh CRDs/agent JSON & HCL configs.
-- **Wave Planner & Orchestrator (`internal/planner`)**: Pure deterministic `BuildPlan` with `cagility.example/data-lifetime` and exposure ranking, non-production wave first and batched production waves, classical fallback retention unless forbidden by policy, and `Execute` orchestration with compat/`pq-only` dependency prechecks, post-apply TLS re-probes, and automatic rollback on postcheck failure.
+- **Wave Planner & Orchestrator (`internal/planner`)**: Pure deterministic `BuildPlan` with `cagility.io/data-lifetime` and exposure ranking, non-production wave first and batched production waves, classical fallback retention unless forbidden by policy, and `Execute` orchestration with compat/`pq-only` dependency prechecks, post-apply TLS re-probes, and automatic rollback on postcheck failure.
 - **CLI Integration & v0.3 Gate (`internal/cli`)**: Added `cagility plan`, `cagility apply`, and `cagility rollback` commands and `TestV03GatePlanApplyRollbackCLI`.
 
 ## [0.2.0] - 2026-12-01

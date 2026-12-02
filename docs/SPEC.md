@@ -212,7 +212,7 @@ Policies are YAML documents that assign requirements to groups of targets. The e
 ### Policy schema
 
 ```yaml
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: tier1-hybrid-kex
@@ -250,7 +250,7 @@ The planner takes failing findings plus the current adapter state and produces a
 2. Precheck: confirm the proxy build recognizes the group, and probe dependencies in `pq-only` mode to confirm peers can complete the handshake.
 3. Keep fallback: write `X25519MLKEM768,X25519` unless the policy forbids classical.
 4. Postcheck: re-probe after apply. Success means the outcome is `negotiated-hybrid` and no new handshake failures appear. Otherwise roll back automatically.
-5. Ranking: order targets by data confidentiality lifetime first, then exposure (external before internal). The lifetime comes from a `cagility.example/data-lifetime` label.
+5. Ranking: order targets by data confidentiality lifetime first, then exposure (external before internal). The lifetime comes from a `cagility.io/data-lifetime` label.
 
 ### Swap simulation (v0.4)
 

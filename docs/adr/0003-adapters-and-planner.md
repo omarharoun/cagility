@@ -34,7 +34,7 @@ By default, `Execute` halts further steps and waves immediately when any step fa
 
 Within each environment tier (before batching production targets into waves), targets are ranked deterministically in descending urgency:
 
-1. **Data lifetime (`cagility.example/data-lifetime`) descending**: Durations such as `10y`, `5y`, `180d`, `30d`, `4w`, `24h`, or bare numeric years (e.g. `10`) are parsed into hours so harvest-now-decrypt-later exposure is prioritized first. Absent labels rank as `0`.
+1. **Data lifetime (`cagility.io/data-lifetime`) descending**: Durations such as `10y`, `5y`, `180d`, `30d`, `4w`, `24h`, or bare numeric years (e.g. `10`) are parsed into hours so harvest-now-decrypt-later exposure is prioritized first. Absent labels rank as `0`.
 2. **Exposure (`external` before `internal`)**: Externally exposed gateways/ingresses precede internal service-to-service endpoints.
 3. **Canonical tie-breaker**: `target.CanonicalKey()`, then adapter name and asset ID.
 
