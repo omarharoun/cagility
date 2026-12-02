@@ -155,7 +155,7 @@ func TestParseTargetSpec(t *testing.T) {
 			wantErr: "valid IPv6 literal",
 		},
 		{
-			name:    "unbracketed ipv6 with trailing port rejected",
+			name: "unbracketed ipv6 with trailing port rejected",
 			// Not a valid IPv6 literal (group "99999" exceeds 4 hex digits), so the
 			// parser must reject it. "2001:db8::1:8443:9999" would be a valid bare address.
 			input:   "2001:db8::1:8443:99999",
