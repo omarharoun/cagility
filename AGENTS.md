@@ -1,15 +1,17 @@
 # AGENTS.md: instructions for coding agents working on `cagility`
 
-`cagility` (working name) is an open-source tool that shows which TLS connections are actually protected by
-post-quantum key exchange, and later changes cryptography by policy instead of by code.
+`cagility` is an open-source tool that verifies whether TLS 1.3 servers actually select post-quantum hybrid
+key exchange on the wire ("server selects hybrid for PQ-capable clients"), and changes cryptography by
+policy instead of by code.
 This file is the source of truth for how to work in this repository. Read it fully before changing anything.
 
 ## 1. Mission and current scope
 
-- Current target: **release v0.1, the verifier**. A Go CLI that probes TLS 1.3 endpoints, records which
-  key-exchange group the server selects, evaluates a policy, and writes a report plus a CycloneDX CBOM.
-- Everything after v0.1 (inventory merge, policy planner, adapters, swap simulation, pull-request bot) is
-  **out of scope until the human owner says a gate has passed**. Do not scaffold it "just in case".
+- Implemented scope: **v0.1 through v0.5** are implemented in this repository with explicit stability tiers:
+  - **Stable (`v0.1`)**: `cagility verify` — read-only TLS 1.3 handshake prober, policy evaluator, CycloneDX 1.7 CBOM emitter, SARIF 2.1.0 and Markdown reporting, and read-only Kubernetes discovery.
+  - **Beta (`v0.2`, `v0.4`)**: `cagility import` (CBOMkit 1.6/1.7 merge) and `cagility swap-simulate` (read-only ClientHello group-retirement simulation).
+  - **Experimental (`v0.3`, `v0.4`, `v0.5`)**: `cagility plan`, `cagility apply`, `cagility rollback`, and adapters (`istio`, `consul`, `openssl-policy`, `pr-bot`). `--mode pr` writes local patches/manifests or local git branches only; `--mode direct` strictly requires both `--allow-direct` and `--approve`.
+- Out-of-scope items (cluster operator, in-mesh probe pods, `ProbeTarget` CRDs, remote PR pushing, commercial control plane) remain **out of scope until explicitly approved by the human owner**. Do not scaffold them "just in case".
 - The full spec is in `docs/SPEC.md`. If this file and the spec disagree, stop and ask.
 
 ## 2. Non-negotiable rules
@@ -207,11 +209,12 @@ cagility version
 - Starting any milestone beyond M9, or any item listed as out of scope.
 - Anything in the spec that seems ambiguous, contradictory or unsafe.
 
-## 11. Later releases (do not start)
+## 11. Release roadmap and stability status
 
-| Release | Content | Gate to start |
-| --- | --- | --- |
-| v0.2 | Import CBOMkit output and merge into one CBOM | v0.1 acceptance tests pass and three design partners have run it |
-| v0.3 | Planner, `istio` and `consul` adapters (pull-request mode) | Merged CBOM validates with no duplicate assets |
-| v0.4 | Swap simulation, `openssl-policy` adapter | Apply, re-probe and rollback proven on a test cluster |
-| v0.5 | `pr-bot` | Simulation predicts the failures of a real swap |
+| Release | Content | Status / Tier | Validation gate |
+| --- | --- | --- | --- |
+| v0.1 | Verifier (`verify`), policy engine, CycloneDX 1.7 CBOM, SARIF/Markdown, K8s read-only discovery | Implemented (**Stable**) | Acceptance tests 1–7 pass; design-partner cluster verification |
+| v0.2 | Import CBOMkit output and merge into one CycloneDX 1.7 CBOM (`import`) | Implemented (**Beta**) | Merged CBOM validates with no duplicate assets |
+| v0.3 | Planner, `istio` and `consul` adapters (`plan`, `apply`, `rollback`) | Implemented (**Experimental**) | Apply, re-probe and rollback proven on a live test cluster |
+| v0.4 | Swap simulation (`swap-simulate`, **Beta**), `openssl-policy` adapter (**Experimental**) | Implemented (**Beta / Experimental**) | Simulation predicts the failures of a real swap |
+| v0.5 | `pr-bot` local branch/patch remediation | Implemented (**Experimental**) | Generated patches/branches pass CI in target repositories |
