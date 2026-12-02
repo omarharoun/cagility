@@ -1,0 +1,12 @@
+{{- if and .Values.policy.enabled (not .Values.policy.existingConfigMap) -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cagility.policyConfigMapName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "cagility.labels" . | nindent 4 }}
+data:
+  policy.yaml: |
+    {{- .Values.policy.content | trim | nindent 4 }}
+{{- end }}

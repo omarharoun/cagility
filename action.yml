@@ -1,0 +1,205 @@
+# SPDX-License-Identifier: Apache-2.0
+name: "cagility TLS Hybrid Verifier"
+description: "Verify whether TLS 1.3 endpoints select hybrid post-quantum key exchange for PQ-capable clients, evaluate policy, and emit CycloneDX CBOM, SARIF, and Markdown reports."
+author: "Omar Haroun"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  version:
+    description: "cagility release version tag to download (e.g. v0.5.0)"
+    required: false
+    default: "v0.5.0"
+  targets:
+    description: "Comma- or whitespace-separated list of host[:port] endpoints to verify (mutually exclusive with targets-file)"
+    required: false
+    default: ""
+  targets-file:
+    description: "Path to a YAML targets inventory file (mutually exclusive with targets)"
+    required: false
+    default: ""
+  policy:
+    description: "Path to a YAML policy file"
+    required: false
+    default: ""
+  strict:
+    description: "Exit with code 2 when any observation or finding is unknown"
+    required: false
+    default: "false"
+  redact-hostnames:
+    description: "Replace hostnames and service names with a salted hash in all outputs"
+    required: false
+    default: "false"
+  out-dir:
+    description: "Directory where observations.jsonl, findings.json, cbom.json, findings.sarif, and summary.md are written"
+    required: false
+    default: "cagility-out"
+  write-summary:
+    description: "Append summary.md to GITHUB_STEP_SUMMARY when generated"
+    required: false
+    default: "true"
+
+outputs:
+  cbom-file:
+    description: "Path to generated CycloneDX CBOM JSON file"
+    value: ${{ steps.run.outputs.cbom-file }}
+  findings-file:
+    description: "Path to generated policy findings JSON file"
+    value: ${{ steps.run.outputs.findings-file }}
+  sarif-file:
+    description: "Path to generated SARIF 2.1.0 report file"
+    value: ${{ steps.run.outputs.sarif-file }}
+  summary-file:
+    description: "Path to generated Markdown summary file"
+    value: ${{ steps.run.outputs.summary-file }}
+  exit-code:
+    description: "Exit code returned by cagility verify (0=pass, 1=fail, 2=unknown under --strict, 3=error)"
+    value: ${{ steps.run.outputs.exit-code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Download and verify cagility release binary
+      id: install
+      shell: bash
+      env:
+        CAGILITY_VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+
+        version="${CAGILITY_VERSION}"
+        if [[ -z "${version}" ]]; then
+          echo "::error::inputs.version must not be empty"
+          exit 3
+        fi
+        if [[ "${version}" != v* ]]; then
+          version="v${version}"
+        fi
+
+        raw_os="$(uname -s)"
+        case "${raw_os}" in
+          Linux)  os="linux" ;;
+          Darwin) os="darwin" ;;
+          *)
+            echo "::error::Unsupported runner OS: ${raw_os}"
+            exit 3
+            ;;
+        esac
+
+        raw_arch="$(uname -m)"
+        case "${raw_arch}" in
+          x86_64|amd64)  arch="amd64" ;;
+          aarch64|arm64) arch="arm64" ;;
+          *)
+            echo "::error::Unsupported runner architecture: ${raw_arch}"
+            exit 3
+            ;;
+        esac
+
+        archive="cagility_${version}_${os}_${arch}.tar.gz"
+        base_url="https://github.com/omarharoun/cagility/releases/download/${version}"
+        workdir="$(mktemp -d "${RUNNER_TEMP:-/tmp}/cagility.XXXXXX")"
+
+        curl -fsSL --retry 3 --retry-delay 2 -o "${workdir}/${archive}" "${base_url}/${archive}"
+        curl -fsSL --retry 3 --retry-delay 2 -o "${workdir}/checksums.txt" "${base_url}/checksums.txt"
+
+        expected_sha="$(awk -v file="${archive}" '$2 == file || $2 == ("*" file) { print $1; exit }' "${workdir}/checksums.txt")"
+        if [[ -z "${expected_sha}" ]]; then
+          echo "::error::Checksum entry for ${archive} not found in checksums.txt"
+          exit 3
+        fi
+
+        if command -v sha256sum >/dev/null 2>&1; then
+          actual_sha="$(sha256sum "${workdir}/${archive}" | awk '{ print $1 }')"
+        elif command -v shasum >/dev/null 2>&1; then
+          actual_sha="$(shasum -a 256 "${workdir}/${archive}" | awk '{ print $1 }')"
+        else
+          echo "::error::Neither sha256sum nor shasum is available to verify archive checksum"
+          exit 3
+        fi
+
+        if [[ "${actual_sha}" != "${expected_sha}" ]]; then
+          echo "::error::SHA-256 checksum mismatch for ${archive}: expected ${expected_sha}, got ${actual_sha}"
+          exit 3
+        fi
+
+        tar -xzf "${workdir}/${archive}" -C "${workdir}" cagility
+        chmod +x "${workdir}/cagility"
+        echo "bin-path=${workdir}/cagility" >> "${GITHUB_OUTPUT}"
+
+    - name: Run cagility verify
+      id: run
+      shell: bash
+      env:
+        CAGILITY_BIN: ${{ steps.install.outputs.bin-path }}
+        INPUT_TARGETS: ${{ inputs.targets }}
+        INPUT_TARGETS_FILE: ${{ inputs.targets-file }}
+        INPUT_POLICY: ${{ inputs.policy }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_REDACT_HOSTNAMES: ${{ inputs.redact-hostnames }}
+        INPUT_OUT_DIR: ${{ inputs.out-dir }}
+        INPUT_WRITE_SUMMARY: ${{ inputs.write-summary }}
+      run: |
+        set -euo pipefail
+
+        out_dir="${INPUT_OUT_DIR:-cagility-out}"
+        mkdir -p "${out_dir}"
+
+        if [[ -n "${INPUT_TARGETS}" && -n "${INPUT_TARGETS_FILE}" ]]; then
+          echo "::error::Specify either 'targets' or 'targets-file', not both"
+          echo "exit-code=3" >> "${GITHUB_OUTPUT}"
+          exit 3
+        fi
+
+        if [[ -z "${INPUT_TARGETS}" && -z "${INPUT_TARGETS_FILE}" ]]; then
+          echo "::error::Either 'targets' or 'targets-file' is required"
+          echo "exit-code=3" >> "${GITHUB_OUTPUT}"
+          exit 3
+        fi
+
+        args=("verify" "--out" "${out_dir}")
+
+        if [[ -n "${INPUT_TARGETS_FILE}" ]]; then
+          args+=("--targets" "${INPUT_TARGETS_FILE}")
+        fi
+
+        if [[ -n "${INPUT_POLICY}" ]]; then
+          args+=("--policy" "${INPUT_POLICY}")
+        fi
+
+        if [[ "${INPUT_STRICT}" == "true" ]]; then
+          args+=("--strict")
+        fi
+
+        if [[ "${INPUT_REDACT_HOSTNAMES}" == "true" ]]; then
+          args+=("--redact-hostnames")
+        fi
+
+        if [[ -n "${INPUT_TARGETS}" ]]; then
+          while IFS= read -r target; do
+            if [[ -n "${target}" ]]; then
+              args+=("${target}")
+            fi
+          done < <(printf '%s\n' "${INPUT_TARGETS}" | tr ',' '\n' | tr -s '[:space:]' '\n')
+        fi
+
+        set +e
+        "${CAGILITY_BIN}" "${args[@]}"
+        exit_code=$?
+        set -e
+
+        {
+          echo "cbom-file=${out_dir}/cbom.json"
+          echo "findings-file=${out_dir}/findings.json"
+          echo "sarif-file=${out_dir}/findings.sarif"
+          echo "summary-file=${out_dir}/summary.md"
+          echo "exit-code=${exit_code}"
+        } >> "${GITHUB_OUTPUT}"
+
+        if [[ "${INPUT_WRITE_SUMMARY}" == "true" && -s "${out_dir}/summary.md" && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+          cat "${out_dir}/summary.md" >> "${GITHUB_STEP_SUMMARY}"
+        fi
+
+        exit "${exit_code}"

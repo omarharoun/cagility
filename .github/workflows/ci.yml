@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 name: CI
 
 on:
@@ -39,3 +40,65 @@ jobs:
 
       - name: Build binary
         run: make build
+
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.4"
+          cache: true
+
+      - name: Verify go.mod and go.sum are tidy
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+
+      - name: Validate YAML configuration and packaging manifests
+        run: |
+          ruby -ryaml -e '
+            files = %w[
+              .goreleaser.yaml
+              action.yml
+              .github/workflows/ci.yml
+              .github/workflows/release.yml
+              charts/cagility/Chart.yaml
+              charts/cagility/values.yaml
+              packaging/krew/cagility.yaml
+            ]
+            files.each do |f|
+              YAML.safe_load_file(f, aliases: true)
+              puts "OK: #{f}"
+            end
+          '
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Lint and render Helm chart
+        run: |
+          helm lint charts/cagility
+          helm template cagility charts/cagility | ruby -ryaml -e 'YAML.load_stream($stdin.read); puts "OK: rendered Helm templates"'
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build container image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: cagility:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke-test container image
+        run: docker run --rm cagility:ci version

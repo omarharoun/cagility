@@ -1,0 +1,105 @@
+# SPDX-License-Identifier: Apache-2.0
+# Default values for cagility (read-only TLS 1.3 hybrid key-exchange verifier).
+
+schedule: "0 2 * * *"
+concurrencyPolicy: Forbid
+successfulJobsHistoryLimit: 3
+failedJobsHistoryLimit: 3
+suspend: false
+startingDeadlineSeconds: null
+backoffLimit: 0
+ttlSecondsAfterFinished: null
+
+image:
+  repository: ghcr.io/omarharoun/cagility
+  # Defaults to Chart.appVersion (v0.5.0) when empty.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  automountServiceAccountToken: true
+  annotations: {}
+  name: ""
+
+rbac:
+  # Creates a strictly read-only ClusterRole (get and list only) and ClusterRoleBinding.
+  create: true
+
+verifier:
+  # Optional namespace allowlist (empty discovers across all namespaces).
+  namespaces: []
+  # Exit with code 2 when any observation or finding is unknown.
+  strict: false
+  # Replace hostnames and service names with a salted hash in all outputs.
+  redactHostnames: false
+  # Stdout format: table, json, markdown, or sarif.
+  format: "table"
+  concurrency: 10
+  timeout: "5s"
+  # Optional output directory path (defaults to outputVolume.mountPath when outputVolume.enabled is true).
+  outDir: ""
+  extraArgs: []
+
+policy:
+  # Mount a read-only policy ConfigMap at /etc/cagility/policy.yaml.
+  enabled: true
+  # Use an existing ConfigMap containing a policy.yaml key instead of creating one.
+  existingConfigMap: ""
+  content: |
+    apiVersion: cagility.io/v1alpha1
+    kind: Policy
+    metadata:
+      name: default-hybrid-kex
+    spec:
+      selector: {}
+      rules:
+        - id: kex-hybrid-required
+          require:
+            keyExchange: hybrid
+          severity: high
+        - id: tls-min-version
+          require:
+            tlsMinVersion: "1.3"
+          severity: medium
+
+outputVolume:
+  # Enable an optional emptyDir or existing PVC mounted for --out reports.
+  # By default cagility writes only to stdout and never mutates the cluster.
+  enabled: false
+  existingClaim: ""
+  mountPath: /var/run/cagility/out
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65532
+  runAsGroup: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
