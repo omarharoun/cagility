@@ -13,7 +13,7 @@ rules:
     resources: ["ingresses"]
     verbs: ["get", "list"]
   - apiGroups: ["gateway.networking.k8s.io"]
-    resources: ["gateways", "httproutes", "tlsroutes"]
+    resources: ["gateways"]
     verbs: ["get", "list"]
   - apiGroups: ["networking.istio.io"]
     resources: ["gateways"]

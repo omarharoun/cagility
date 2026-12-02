@@ -212,7 +212,7 @@ func runVerify(cmd *cobra.Command, args []string, opts *verifyOptions, cfg *cliC
 	}
 
 	sarifOpts := report.SARIFOptions{
-		ToolVersion: Version,
+		ToolVersion: EffectiveVersion(),
 		ArtifactURI: sarifArtifactURI(opts.policyPath, targetsPath),
 	}
 
@@ -391,7 +391,7 @@ func writeVerifyOutputs(
 		return cbom.Write(
 			w,
 			observations,
-			cbom.WithToolVersion(Version),
+			cbom.WithToolVersion(EffectiveVersion()),
 			cbom.WithTimestamp(timestamp),
 		)
 	}); err != nil {

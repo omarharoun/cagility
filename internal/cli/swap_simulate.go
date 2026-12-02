@@ -122,7 +122,7 @@ func runSwapSimulate(cmd *cobra.Command, opts *swapSimulateOptions, cfg *cliConf
 		}
 	}
 
-	targets, err := discoverTargets(ctx, hasTargets, targetsPath, kubeContext, opts.namespaces, kubeLoader)
+	targets, err := discoverTargets(ctx, nil, hasTargets, targetsPath, kubeContext, opts.namespaces, cmd.InOrStdin(), kubeLoader)
 	if err != nil {
 		return err
 	}

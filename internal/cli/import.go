@@ -73,7 +73,7 @@ func runImport(cmd *cobra.Command, opts *importOptions, cfg *cliConfig) error {
 	}
 
 	mergeOpts := []importer.Option{
-		importer.WithToolVersion(Version),
+		importer.WithToolVersion(EffectiveVersion()),
 	}
 	if cfg != nil && cfg.now != nil {
 		mergeOpts = append(mergeOpts, importer.WithTimestamp(cfg.now().UTC()))
