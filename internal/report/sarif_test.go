@@ -190,7 +190,7 @@ func TestWriteSARIFMappingAndSchemaBasics(t *testing.T) {
 			target: "edge-gateway.edge.svc:443",
 		},
 	}
-	if diff := cmp.Diff(wantResults, gotResults); diff != "" {
+	if diff := cmp.Diff(wantResults, gotResults, cmp.AllowUnexported(wantResult{})); diff != "" {
 		t.Errorf("SARIF results mismatch (-want +got):\n%s", diff)
 	}
 }
