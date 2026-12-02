@@ -51,7 +51,12 @@ func newPlanCmd(cfg *cliConfig) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "plan",
 		Short: "Build a deterministic, wave-ordered rollout plan for an enforcement adapter",
-		Args:  cobra.NoArgs,
+		Example: `  # Build a wave-ordered Istio rollout plan from local manifests and findings
+  cagility plan --adapter istio --manifest-dir ./manifests --findings ./out/findings.json --out ./plan.json
+
+  # Plan OpenSSL host policy changes from an OpenSSL config file
+  cagility plan --adapter openssl-policy --host-config /etc/ssl/openssl.cnf --out ./plan.json`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runPlan(cmd, &opts, cfg)
 		},

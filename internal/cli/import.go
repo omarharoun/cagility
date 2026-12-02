@@ -24,7 +24,12 @@ func newImportCmd(cfg *cliConfig) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "import",
 		Short: "Merge live probe CBOM and CBOMkit CycloneDX outputs into one validated CBOM",
-		Args:  cobra.NoArgs,
+		Example: `  # Merge a live probe CBOM with a CBOMkit static scan
+  cagility import --live ./out/cbom.json --cbomkit ./cbomkit.json --out ./merged-cbom.json
+
+  # Merge multiple CBOMkit files and write to stdout
+  cagility import --cbomkit ./service-a.json --cbomkit ./service-b.json`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runImport(cmd, &opts, cfg)
 		},

@@ -26,7 +26,12 @@ func newRollbackCmd(cfg *cliConfig) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "rollback",
 		Short: "Restore prior configuration state from an apply receipt or execution report",
-		Args:  cobra.NoArgs,
+		Example: `  # Roll back changes using an apply execution report
+  cagility rollback --receipt ./apply-report.json
+
+  # Roll back cluster resources using a specific Kubernetes context
+  cagility rollback --receipt ./receipt.json --kube-context prod`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runRollback(cmd, &opts, cfg)
 		},

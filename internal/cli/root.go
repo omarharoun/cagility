@@ -42,6 +42,7 @@ type cliConfig struct {
 	redactSalt   []byte
 	kubeLoader   KubeClientLoader
 	goVersion    string
+	stdin        io.Reader
 }
 
 // WithSelfTestOptions appends options passed to selftest.Run during verify.
@@ -97,6 +98,15 @@ func WithGoVersion(version string) Option {
 	}
 }
 
+// WithStdin overrides the stdin reader used by commands that accept '-' input.
+func WithStdin(r io.Reader) Option {
+	return func(c *cliConfig) {
+		if r != nil {
+			c.stdin = r
+		}
+	}
+}
+
 type exitCodeError struct {
 	code int
 }
@@ -115,13 +125,24 @@ func NewRootCmd(stdout, stderr io.Writer, opts ...Option) *cobra.Command {
 	}
 
 	cmd := &cobra.Command{
-		Use:           "cagility",
-		Short:         "TLS 1.3 post-quantum key-exchange verifier, CBOM toolkit, and policy planner",
+		Use:   "cagility",
+		Short: "TLS 1.3 post-quantum key-exchange verifier, CBOM toolkit, and policy planner",
+		Example: `  # Probe one or more TLS 1.3 endpoints directly
+  cagility verify example.com api.example.com:8443
+
+  # Probe targets from a YAML file with a policy and write reports
+  cagility verify --targets targets.yaml --policy policy.yaml --out ./out
+
+  # Discover TLS endpoints from the current Kubernetes cluster (read-only)
+  cagility verify --kube --namespaces payments,edge --format markdown`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
 	cmd.SetOut(stdout)
 	cmd.SetErr(stderr)
+	if cfg.stdin != nil {
+		cmd.SetIn(cfg.stdin)
+	}
 
 	cmd.AddCommand(newVersionCmd())
 	cmd.AddCommand(newVerifyCmd(&cfg))
