@@ -6,7 +6,7 @@ package policy
 
 const (
 	// APIVersionV1Alpha1 is the supported policy schema API version for v0.1.
-	APIVersionV1Alpha1 = "cagility.example/v1alpha1"
+	APIVersionV1Alpha1 = "cagility.io/v1alpha1"
 	// KindPolicy is the expected Kubernetes-style resource kind for policy documents.
 	KindPolicy = "Policy"
 

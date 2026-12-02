@@ -72,8 +72,8 @@ func TestExitCode(t *testing.T) {
 		{
 			name: "no findings with negotiated observations strict returns 0",
 			obs: []model.Observation{
-				{ID: "o1", Outcome: model.OutcomeNegotiatedHybrid},
-				{ID: "o2", Outcome: model.OutcomeNegotiatedClassical},
+				{ID: "o1", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeNegotiatedHybrid},
+				{ID: "o2", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeNegotiatedClassical},
 			},
 			strict: true,
 			want:   report.ExitPass,
@@ -81,7 +81,7 @@ func TestExitCode(t *testing.T) {
 		{
 			name: "no findings with unreachable non-strict returns 0",
 			obs: []model.Observation{
-				{ID: "o1", Outcome: model.OutcomeUnreachable},
+				{ID: "o1", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeUnreachable},
 			},
 			strict: false,
 			want:   report.ExitPass,
@@ -89,7 +89,7 @@ func TestExitCode(t *testing.T) {
 		{
 			name: "no findings with unknown strict returns 2",
 			obs: []model.Observation{
-				{ID: "o1", Outcome: model.OutcomeUnknown},
+				{ID: "o1", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeUnknown},
 			},
 			strict: true,
 			want:   report.ExitUnknownStrict,
@@ -97,7 +97,7 @@ func TestExitCode(t *testing.T) {
 		{
 			name: "no findings with handshake-failed strict returns 2",
 			obs: []model.Observation{
-				{ID: "o1", Outcome: model.OutcomeHandshakeFailed},
+				{ID: "o1", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeHandshakeFailed},
 			},
 			strict: true,
 			want:   report.ExitUnknownStrict,
@@ -105,10 +105,69 @@ func TestExitCode(t *testing.T) {
 		{
 			name: "no findings with unreachable strict returns 2",
 			obs: []model.Observation{
-				{ID: "o1", Outcome: model.OutcomeUnreachable},
+				{ID: "o1", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeUnreachable},
 			},
 			strict: true,
 			want:   report.ExitUnknownStrict,
+		},
+		{
+			name: "matched pass with unmatched pq-offered unreachable strict returns 2",
+			obs: []model.Observation{
+				{ID: "o-matched", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeNegotiatedHybrid},
+				{ID: "o-unmatched", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeUnreachable},
+			},
+			findings: []model.Finding{
+				{ID: "f1", ObservationID: "o-matched", Status: model.StatusPass},
+			},
+			strict: true,
+			want:   report.ExitUnknownStrict,
+		},
+		{
+			name: "matched pass with unmatched pq-offered unreachable non-strict returns 0",
+			obs: []model.Observation{
+				{ID: "o-matched", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeNegotiatedHybrid},
+				{ID: "o-unmatched", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeUnreachable},
+			},
+			findings: []model.Finding{
+				{ID: "f1", ObservationID: "o-matched", Status: model.StatusPass},
+			},
+			strict: false,
+			want:   report.ExitPass,
+		},
+		{
+			name: "classical-only server diagnostic pq-only failure without policy strict returns 0",
+			obs: []model.Observation{
+				{ID: "o-pq-offered", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeNegotiatedClassical},
+				{ID: "o-pq-only", ProbeMode: model.ProbeModePQOnly, Outcome: model.OutcomeHandshakeFailed},
+				{ID: "o-classical", ProbeMode: model.ProbeModeClassicalOnly, Outcome: model.OutcomeNegotiatedClassical},
+			},
+			strict: true,
+			want:   report.ExitPass,
+		},
+		{
+			name: "matched pass with classical-only diagnostic pq-only failure strict returns 0",
+			obs: []model.Observation{
+				{ID: "o-hybrid", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeNegotiatedHybrid},
+				{ID: "o-classical-pq-offered", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeNegotiatedClassical},
+				{ID: "o-classical-pq-only", ProbeMode: model.ProbeModePQOnly, Outcome: model.OutcomeHandshakeFailed},
+			},
+			findings: []model.Finding{
+				{ID: "f1", ObservationID: "o-hybrid", Status: model.StatusPass},
+			},
+			strict: true,
+			want:   report.ExitPass,
+		},
+		{
+			name: "fail takes precedence over unmatched pq-offered unreachable under strict",
+			obs: []model.Observation{
+				{ID: "o-matched", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeNegotiatedClassical},
+				{ID: "o-unmatched", ProbeMode: model.ProbeModePQOffered, Outcome: model.OutcomeUnreachable},
+			},
+			findings: []model.Finding{
+				{ID: "f1", ObservationID: "o-matched", Status: model.StatusFail},
+			},
+			strict: true,
+			want:   report.ExitFail,
 		},
 	}
 

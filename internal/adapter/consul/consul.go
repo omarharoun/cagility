@@ -245,14 +245,14 @@ func assetFromMeshCRD(obj *unstructured.Unstructured, location string, scope ada
 		labels["app.kubernetes.io/version"],
 		labels["consul.hashicorp.com/version"],
 		annotations["consul.hashicorp.com/version"],
-		annotations["cagility.example/consul-version"],
+		annotations["cagility.io/consul-version"],
 		scope.Metadata["consulVersion"],
 		defaultConsul,
 	)
 	specEnvoyVer, _, _ := unstructured.NestedString(obj.Object, "spec", "envoy", "version")
 	envoyVer := firstNonEmpty(
 		annotations["consul.hashicorp.com/envoy-version"],
-		annotations["cagility.example/envoy-version"],
+		annotations["cagility.io/envoy-version"],
 		labels["envoy.io/version"],
 		specEnvoyVer,
 		scope.Metadata[metaEnvoyVersion],

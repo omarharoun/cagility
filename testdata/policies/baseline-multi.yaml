@@ -1,4 +1,4 @@
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: org-baseline
@@ -19,7 +19,7 @@ spec:
           - P-256
       severity: medium
 ---
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: payments-strict-groups

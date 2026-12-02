@@ -36,7 +36,12 @@ func newApplyCmd(cfg *cliConfig) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "apply",
 		Short: "Execute a rollout plan in pr or approved direct mode with optional postcheck and auto-rollback",
-		Args:  cobra.NoArgs,
+		Example: `  # Emit reviewable patches/manifests (default pr mode)
+  cagility apply --plan rollout-plan.json --out-dir ./pr-artifacts --out receipt.json
+
+  # Apply directly to a cluster with explicit approval and postcheck
+  cagility apply --plan rollout-plan.json --mode direct --allow-direct --approve oncall@example.com --postcheck --kube-context prod`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return runApply(cmd, &opts, cfg)
 		},
@@ -75,11 +80,11 @@ func runApply(cmd *cobra.Command, opts *applyOptions, cfg *cliConfig) error {
 	approver := strings.TrimSpace(opts.approve)
 	allowDirect := false
 	if effectiveMode == adapter.ModeDirect {
+		if !opts.allowDirect {
+			return fmt.Errorf("direct apply mode requires --allow-direct")
+		}
 		if approver == "" {
 			return fmt.Errorf("direct apply mode requires a non-empty --approve identity")
-		}
-		if cmd.Flags().Changed("allow-direct") && !opts.allowDirect {
-			return fmt.Errorf("direct apply mode requires --allow-direct")
 		}
 		allowDirect = true
 	}

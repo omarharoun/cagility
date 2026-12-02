@@ -27,9 +27,9 @@ import (
 
 const (
 	// AnnotationProbe opts a Service in ("true") or out ("false") of TLS target discovery.
-	AnnotationProbe = "cagility.example/probe"
+	AnnotationProbe = "cagility.io/probe"
 	// AnnotationTLSPorts lists comma-separated TLS port numbers or port names on a Service.
-	AnnotationTLSPorts = "cagility.example/tls-ports"
+	AnnotationTLSPorts = "cagility.io/tls-ports"
 )
 
 var (
