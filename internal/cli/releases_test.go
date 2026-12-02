@@ -207,7 +207,7 @@ func TestV03GatePlanApplyRollbackCLI(t *testing.T) {
 				ObjectMeta: metav1.ObjectMeta{
 					Name:        "istio",
 					Namespace:   "istio-system",
-					Annotations: map[string]string{"cagility.example/envoy-version": "1.33.1"},
+					Annotations: map[string]string{"cagility.io/envoy-version": "1.33.1"},
 				},
 				Data: map[string]string{"mesh": origMesh},
 			},
@@ -279,7 +279,7 @@ func TestV03GatePlanApplyRollbackCLI(t *testing.T) {
 		stderr.Reset()
 		if code := cli.ExecuteContext(
 			context.Background(),
-			[]string{"apply", "--plan", planPath, "--mode", "direct", "--approve", "platform-oncall", "--postcheck", "--kube-context", "fake-prod", "--out", directReportPath},
+			[]string{"apply", "--plan", planPath, "--mode", "direct", "--allow-direct", "--approve", "platform-oncall", "--postcheck", "--kube-context", "fake-prod", "--out", directReportPath},
 			&stdout, &stderr, cli.WithClock(fixedClock()), loaderOpt, hybridDialer,
 		); code != cli.ExitPass {
 			t.Fatalf("istio direct apply failed (%d): %s", code, stderr.String())
@@ -364,7 +364,7 @@ func TestV03GatePlanApplyRollbackCLI(t *testing.T) {
 		stderr.Reset()
 		if code := cli.ExecuteContext(
 			context.Background(),
-			[]string{"apply", "--plan", planPath, "--mode", "direct", "--approve", "mesh-admin", "--postcheck", "--kube-context", "fake-prod", "--out", reportPath},
+			[]string{"apply", "--plan", planPath, "--mode", "direct", "--allow-direct", "--approve", "mesh-admin", "--postcheck", "--kube-context", "fake-prod", "--out", reportPath},
 			&stdout, &stderr, cli.WithClock(fixedClock()), loaderOpt, hybridDialer,
 		); code != cli.ExitPass {
 			t.Fatalf("consul direct apply failed (%d): %s", code, stderr.String())
@@ -415,7 +415,7 @@ metadata:
   labels:
     operator.istio.io/version: 1.25.2
   annotations:
-    cagility.example/envoy-version: 1.33.1
+    cagility.io/envoy-version: 1.33.1
 data:
   mesh: |
     tlsDefaults:
@@ -444,7 +444,7 @@ data:
 		stderr.Reset()
 		code := cli.ExecuteContext(
 			context.Background(),
-			[]string{"apply", "--plan", planPath, "--mode", "direct", "--approve", "oncall", "--postcheck", "--out", reportPath},
+			[]string{"apply", "--plan", planPath, "--mode", "direct", "--allow-direct", "--approve", "oncall", "--postcheck", "--out", reportPath},
 			&stdout, &stderr, cli.WithClock(fixedClock()), classicalDialer,
 		)
 		if code != cli.ExitError {
@@ -480,6 +480,82 @@ data:
 			t.Fatalf("automatic rollback did not restore manifest:\nwant:\n%s\ngot:\n%s", origManifest, string(afterBytes))
 		}
 	})
+}
+
+func TestApplyDirectRequiresAllowDirectFlag(t *testing.T) {
+	t.Parallel()
+
+	tmpDir := t.TempDir()
+	manifestDir := filepath.Join(tmpDir, "manifests")
+	if err := os.MkdirAll(manifestDir, 0o750); err != nil {
+		t.Fatal(err)
+	}
+	origManifest := `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: istio
+  namespace: istio-system
+  labels:
+    operator.istio.io/version: 1.25.2
+  annotations:
+    cagility.io/envoy-version: 1.33.1
+data:
+  mesh: |
+    tlsDefaults:
+      ecdhCurves:
+        - X25519
+`
+	manifestPath := writeTestFile(t, manifestDir, "istio-configmap.yaml", origManifest)
+	planPath := filepath.Join(tmpDir, "plan.json")
+
+	var stdout, stderr bytes.Buffer
+	if code := cli.ExecuteContext(
+		context.Background(),
+		[]string{"plan", "--adapter", "istio", "--manifest-dir", manifestDir, "--out", planPath},
+		&stdout, &stderr, cli.WithClock(fixedClock()),
+	); code != cli.ExitPass {
+		t.Fatalf("plan failed (%d): %s", code, stderr.String())
+	}
+
+	cases := []struct {
+		name string
+		args []string
+	}{
+		{
+			name: "missing allow-direct flag",
+			args: []string{"apply", "--plan", planPath, "--mode", "direct", "--approve", "tester@example.com"},
+		},
+		{
+			name: "explicit allow-direct=false",
+			args: []string{"apply", "--plan", planPath, "--mode", "direct", "--allow-direct=false", "--approve", "tester@example.com"},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var outBuf, errBuf bytes.Buffer
+			code := cli.ExecuteContext(
+				context.Background(),
+				tc.args,
+				&outBuf, &errBuf, cli.WithClock(fixedClock()),
+			)
+			if code != cli.ExitError {
+				t.Fatalf("expected exit code %d, got %d (stdout: %s, stderr: %s)", cli.ExitError, code, outBuf.String(), errBuf.String())
+			}
+			if !strings.Contains(errBuf.String(), "--allow-direct") {
+				t.Fatalf("expected stderr to mention --allow-direct, got %q", errBuf.String())
+			}
+
+			// #nosec G304 -- manifestPath is in t.TempDir().
+			afterBytes, err := os.ReadFile(manifestPath)
+			if err != nil {
+				t.Fatalf("read manifest after rejected apply: %v", err)
+			}
+			if string(afterBytes) != origManifest {
+				t.Fatalf("rejected direct apply mutated target file:\nwant:\n%s\ngot:\n%s", origManifest, string(afterBytes))
+			}
+		})
+	}
 }
 
 func TestV04GateSwapSimulateAndOpenSSLPolicyCLI(t *testing.T) {
@@ -590,12 +666,12 @@ func TestV04GateSwapSimulateAndOpenSSLPolicyCLI(t *testing.T) {
 		t.Fatalf("openssl-policy plan failed (%d): %s", code, stderr.String())
 	}
 
-	// ModeDirect must always fail closed for openssl-policy.
+	// ModeDirect must always fail closed for openssl-policy even with --allow-direct.
 	stdout.Reset()
 	stderr.Reset()
 	if code := cli.ExecuteContext(
 		context.Background(),
-		[]string{"apply", "--plan", opensslPlanPath, "--mode", "direct", "--approve", "sec-lead"},
+		[]string{"apply", "--plan", opensslPlanPath, "--mode", "direct", "--allow-direct", "--approve", "sec-lead"},
 		&stdout, &stderr, cli.WithClock(fixedClock()),
 	); code != cli.ExitError {
 		t.Fatalf("expected openssl-policy ModeDirect to fail closed with %d, got %d", cli.ExitError, code)

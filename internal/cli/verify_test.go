@@ -216,7 +216,7 @@ func TestVerifyExitCodes(t *testing.T) {
 	}
 	t.Cleanup(func() { _ = nonTLSSrv.Close() })
 
-	policyYAML := `apiVersion: cagility.example/v1alpha1
+	policyYAML := `apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: require-hybrid
@@ -359,7 +359,7 @@ func TestVerifyRedactHostnamesConsistency(t *testing.T) {
 		"- host: secret-host.payments.internal\n  port: %d\n  sni: secret-sni.payments.example\n  namespace: payments\n  service: secret-billing\n",
 		srv.Port(),
 	))
-	policyPath := writeTestFile(t, tmpDir, "policy.yaml", `apiVersion: cagility.example/v1alpha1
+	policyPath := writeTestFile(t, tmpDir, "policy.yaml", `apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: require-hybrid

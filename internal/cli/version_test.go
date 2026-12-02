@@ -23,8 +23,11 @@ func TestVersionCommand(t *testing.T) {
 		t.Fatalf("expected empty stderr, got %q", stderr.String())
 	}
 	got := strings.TrimSpace(stdout.String())
-	if !strings.Contains(got, cli.Version) {
-		t.Errorf("version output %q missing version %q", got, cli.Version)
+	if cli.Version != "v0.5.0-dev" {
+		t.Errorf("default Version = %q, want %q", cli.Version, "v0.5.0-dev")
+	}
+	if !strings.Contains(got, cli.EffectiveVersion()) {
+		t.Errorf("version output %q missing version %q", got, cli.EffectiveVersion())
 	}
 	if !strings.Contains(got, runtime.Version()) {
 		t.Errorf("version output %q missing Go version %q", got, runtime.Version())

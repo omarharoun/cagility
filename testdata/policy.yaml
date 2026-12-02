@@ -1,4 +1,4 @@
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: tier1-hybrid-kex

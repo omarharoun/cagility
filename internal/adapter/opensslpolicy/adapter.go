@@ -32,7 +32,6 @@ const (
 	// DefaultAnsibleFilename is the filename written for the Ansible playbook snippet in ModePR.
 	DefaultAnsibleFilename = "ansible-openssl-pq.yml"
 
-	defaultFixturePath  = "testdata/adapters/openssl"
 	defaultHostCnfPath  = "/etc/pki/tls/openssl.cnf"
 	defaultHostPmodPath = "/etc/crypto-policies/policies/modules/cagility-pq.pmod"
 
@@ -121,7 +120,7 @@ func (a *Adapter) Name() string {
 }
 
 // Discover inspects OpenSSL configuration (openssl.cnf and .pmod files) under the
-// configured paths or testdata/adapters/openssl/ and records OpenSSL version compatibility.
+// configured paths and records OpenSSL version compatibility.
 func (a *Adapter) Discover(ctx context.Context, scope adapter.Scope) ([]adapter.Asset, error) {
 	if ctx == nil {
 		return nil, errors.New("discovery context must not be nil")
@@ -190,12 +189,11 @@ func (a *Adapter) resolveDiscoveryPaths(scope adapter.Scope) ([]string, bool, er
 				out = append(out, cleaned)
 			}
 		}
-		return out, true, nil
+		if len(out) > 0 {
+			return out, true, nil
+		}
 	}
-	if _, err := os.Stat(defaultFixturePath); err == nil {
-		return []string{defaultFixturePath}, false, nil
-	}
-	return nil, false, nil
+	return nil, false, errors.New("openssl-policy discovery requires at least one configuration path (pass --host-config)")
 }
 
 func (a *Adapter) inspectPath(

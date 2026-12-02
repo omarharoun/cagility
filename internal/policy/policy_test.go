@@ -87,7 +87,7 @@ spec:
 		{
 			name: "unsupported apiVersion",
 			yaml: `
-apiVersion: cagility.example/v2
+apiVersion: cagility.io/v2
 kind: Policy
 metadata:
   name: bad-api
@@ -101,7 +101,7 @@ spec:
 		{
 			name: "missing kind",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 metadata:
   name: missing-kind
 spec:
@@ -114,7 +114,7 @@ spec:
 		{
 			name: "unsupported kind",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: ConfigMap
 metadata:
   name: bad-kind
@@ -128,7 +128,7 @@ spec:
 		{
 			name: "missing metadata name",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata: {}
 spec:
@@ -141,7 +141,7 @@ spec:
 		{
 			name: "no rules",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: empty-rules
@@ -153,7 +153,7 @@ spec:
 		{
 			name: "missing rule id",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: no-rule-id
@@ -166,7 +166,7 @@ spec:
 		{
 			name: "duplicate rule id",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: dup-rule-id
@@ -182,7 +182,7 @@ spec:
 		{
 			name: "empty require block",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: empty-require
@@ -196,7 +196,7 @@ spec:
 		{
 			name: "invalid keyExchange mode",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: bad-kex
@@ -210,7 +210,7 @@ spec:
 		{
 			name: "invalid tlsMinVersion",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: bad-tls
@@ -224,7 +224,7 @@ spec:
 		{
 			name: "unknown group in allowedGroups",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: bad-group
@@ -238,7 +238,7 @@ spec:
 		{
 			name: "invalid hex in deniedGroups",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: bad-hex
@@ -252,7 +252,7 @@ spec:
 		{
 			name: "waiver missing reason",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: waiver-no-reason
@@ -270,7 +270,7 @@ spec:
 		{
 			name: "waiver missing expires",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: waiver-no-expires
@@ -288,7 +288,7 @@ spec:
 		{
 			name: "waiver invalid expires format",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: waiver-bad-expires
@@ -307,7 +307,7 @@ spec:
 		{
 			name: "unknown field rejected by strict unmarshal",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: strict-check
@@ -322,7 +322,7 @@ spec:
 		{
 			name: "duplicate policy name across multi-doc",
 			yaml: `
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: same-name
@@ -331,7 +331,7 @@ spec:
     - id: r1
       require: { keyExchange: hybrid }
 ---
-apiVersion: cagility.example/v1alpha1
+apiVersion: cagility.io/v1alpha1
 kind: Policy
 metadata:
   name: same-name

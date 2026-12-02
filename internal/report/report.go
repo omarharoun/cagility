@@ -38,12 +38,16 @@ func ExitCode(obs []model.Observation, findings []model.Finding, strict bool) in
 				return ExitUnknownStrict
 			}
 		}
-		if len(findings) == 0 {
-			for _, o := range obs {
-				switch o.Outcome {
-				case model.OutcomeUnknown, model.OutcomeHandshakeFailed, model.OutcomeUnreachable:
-					return ExitUnknownStrict
-				}
+		// Inspect primary pq-offered observations for all targets (including those unmatched
+		// by any policy). Diagnostic pq-only probes legitimately fail on classical-only servers
+		// and must not trigger exit code 2.
+		for _, o := range obs {
+			if o.ProbeMode != model.ProbeModePQOffered {
+				continue
+			}
+			switch o.Outcome {
+			case model.OutcomeUnknown, model.OutcomeHandshakeFailed, model.OutcomeUnreachable:
+				return ExitUnknownStrict
 			}
 		}
 	}

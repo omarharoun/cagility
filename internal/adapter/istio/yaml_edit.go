@@ -20,7 +20,7 @@ const (
 )
 
 const (
-	complianceAnnotationKey = "cagility.example/in-mesh-pqc-policy"
+	complianceAnnotationKey = "cagility.io/in-mesh-pqc-policy"
 	complianceAnnotationVal = "pqc"
 	compliancePolicyEnvKey  = "COMPLIANCE_POLICY"
 	compliancePolicyEnvVal  = "pqc"
@@ -356,7 +356,7 @@ func extractIstioVersion(labels, annotations map[string]string) string {
 	candidates := []string{
 		labels["operator.istio.io/version"],
 		annotations["operator.istio.io/version"],
-		annotations["cagility.example/istio-version"],
+		annotations["cagility.io/istio-version"],
 		labels["app.kubernetes.io/version"],
 		annotations["app.kubernetes.io/version"],
 		labels["istio.io/version"],
@@ -371,7 +371,7 @@ func extractIstioVersion(labels, annotations map[string]string) string {
 
 func extractEnvoyVersion(labels, annotations map[string]string) string {
 	candidates := []string{
-		annotations["cagility.example/envoy-version"],
+		annotations["cagility.io/envoy-version"],
 		annotations["proxy.istio.io/version"],
 		labels["envoy.io/version"],
 		annotations["envoy.io/version"],

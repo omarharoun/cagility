@@ -20,10 +20,10 @@ const (
 	DefaultBatchSize = 5
 
 	// DataLifetimeLabel is the Kubernetes/target label key carrying data confidentiality lifetime.
-	DataLifetimeLabel = "cagility.example/data-lifetime"
+	DataLifetimeLabel = "cagility.io/data-lifetime"
 
 	// ExposureLabel is the optional label key specifying target exposure ("external" or "internal").
-	ExposureLabel = "cagility.example/exposure"
+	ExposureLabel = "cagility.io/exposure"
 
 	// EnvLabel is the label key used to identify environment tier (e.g. "prod", "staging", "dev").
 	EnvLabel = "env"

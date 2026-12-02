@@ -125,6 +125,17 @@ func TestDiscoverFixtureAndVersions(t *testing.T) {
 			t.Fatal("expected error for missing explicit path")
 		}
 	})
+
+	t.Run("omitted path returns error without falling back to CWD testdata", func(t *testing.T) {
+		t.Parallel()
+		_, err := a.Discover(t.Context(), adapter.Scope{})
+		if err == nil {
+			t.Fatal("expected error when no scope paths or default paths are configured")
+		}
+		if !strings.Contains(err.Error(), "--host-config") {
+			t.Errorf("expected error to mention --host-config, got %v", err)
+		}
+	})
 }
 
 func TestPlanPureAndCompatRefusal(t *testing.T) {

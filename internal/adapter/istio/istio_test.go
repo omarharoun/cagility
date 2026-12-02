@@ -38,7 +38,7 @@ func TestDiscoverConfigMapsAndManifests(t *testing.T) {
 				Namespace: "istio-system",
 				Labels:    map[string]string{"istio.io/rev": "default"},
 				Annotations: map[string]string{
-					"cagility.example/envoy-version": "1.33.1",
+					"cagility.io/envoy-version": "1.33.1",
 				},
 			},
 			Data: map[string]string{
@@ -413,7 +413,7 @@ func TestConfigMapModePRAndDirectAuthAndRollback(t *testing.T) {
 	if !strings.Contains(cmUpdated.Data["mesh"], "X25519MLKEM768") || !strings.Contains(cmUpdated.Data["mesh"], "COMPLIANCE_POLICY: pqc") {
 		t.Fatalf("updated mesh missing expected curves/policy:\n%s", cmUpdated.Data["mesh"])
 	}
-	if cmUpdated.Annotations["cagility.example/in-mesh-pqc-policy"] != "pqc" {
+	if cmUpdated.Annotations["cagility.io/in-mesh-pqc-policy"] != "pqc" {
 		t.Fatalf("expected compliance annotation on updated ConfigMap, got %v", cmUpdated.Annotations)
 	}
 
@@ -441,7 +441,7 @@ func TestConfigMapModePRAndDirectAuthAndRollback(t *testing.T) {
 	if cmRolledBack.Data["meshNetworks"] != "networks: {}" {
 		t.Fatalf("Rollback lost unrelated meshNetworks key: %v", cmRolledBack.Data)
 	}
-	if _, hasAnn := cmRolledBack.Annotations["cagility.example/in-mesh-pqc-policy"]; hasAnn {
+	if _, hasAnn := cmRolledBack.Annotations["cagility.io/in-mesh-pqc-policy"]; hasAnn {
 		t.Fatalf("Rollback left compliance annotation behind: %v", cmRolledBack.Annotations)
 	}
 }
