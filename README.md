@@ -51,7 +51,7 @@ To stream machine-readable output directly to stdout, pass `--format table|json|
 | Command(s) | Tier | Scope & Safety Posture |
 | --- | --- | --- |
 | `verify` | **Stable** | Read-only TLS 1.3 handshake probe (`pq-offered`, `pq-only`, `classical-only`), policy evaluation, CycloneDX 1.7 CBOM, SARIF 2.1.0, and Markdown reports. |
-| `import`, `swap-simulate` | **Beta** | Offline CycloneDX 1.6/1.7 CBOMkit inventory merge (`import`) and read-only ClientHello group-retirement simulation (`swap-simulate`). |
+| `assess`, `import`, `swap-simulate` | **Beta** | Offline CycloneDX 1.6/1.7 CBOM algorithm classification (`assess`), CBOMkit inventory merge (`import`), and read-only ClientHello group-retirement simulation (`swap-simulate`). |
 | `plan`, `apply`, `rollback`, `pr-bot` | **Experimental** | Deterministic rollout planning and local remediation. `--mode pr` writes local patches/manifests or local git branches only (never pushes or opens remote PRs). `--mode direct` requires **both** `--allow-direct` and `--approve <identity>`. |
 
 ## CI/CD & Kubernetes Integrations
@@ -175,6 +175,33 @@ Services are selected by TLS port name (`https`, `tls`, `grpcs`), `appProtocol`,
 ## Extended Crypto-Agility Workflow (Beta & Experimental)
 
 Beyond live verification, `cagility` includes inventory merging, retirement simulation, and policy-driven rollout planning. Review the [Stability Tiers](#stability-tiers) above before using Beta or Experimental commands in production workflows.
+
+<details>
+<summary><strong>Beta: <code>cagility assess</code> (CBOM Algorithm &amp; Protocol Assessment)</strong></summary>
+
+Classifies every cryptographic algorithm and protocol in a CycloneDX 1.6 or 1.7 CBOM (from `cagility verify`, `cagility import`, or `cbomkit`) against embedded NIST IR 8547 / CNSA 2.0 / FIPS 203–205 / SP 800-131A guidance as `deprecated-classical`, `quantum-vulnerable`, `classical-adequate`, `pq-hybrid-or-standardized`, or fail-closed `unknown`:
+
+```bash
+# Assess a live or merged CBOM
+cagility assess ./out/cbom.json
+
+# Fail CI on quantum-vulnerable algorithms and emit SARIF 2.1.0
+cagility assess ./out/cbom.json --fail-on quantum-vulnerable --format sarif
+
+# Pipe directly from cagility import and write all formats to ./out/assess
+cagility import --live ./out/cbom.json --cbomkit ./cbomkit.json | \
+  cagility assess --cbom - --out ./out/assess --strict
+```
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `[cbom.json]` / `--cbom <file\|->` | — | Path to CycloneDX 1.6/1.7 CBOM JSON, or `-` for stdin. |
+| `--format <fmt>` | `table` | Stdout format: `table`, `json`, `markdown`, or `sarif`. |
+| `--out <dir>` | — | Directory where `assessment.json`, `assessment.md`, and `assessment.sarif` are written. |
+| `--fail-on <threshold>` | `deprecated` | Exit with code `1` on matching assets (`deprecated`, `quantum-vulnerable`, `none`). |
+| `--strict` | `false` | Exit with code `2` when unrecognized assets classify as `unknown` (if exit `1` did not trigger). |
+
+</details>
 
 <details>
 <summary><strong>Beta: <code>cagility import</code> (CBOMkit Inventory Merge)</strong></summary>

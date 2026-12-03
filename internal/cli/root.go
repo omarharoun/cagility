@@ -147,6 +147,7 @@ func NewRootCmd(stdout, stderr io.Writer, opts ...Option) *cobra.Command {
 	cmd.AddCommand(newVersionCmd())
 	cmd.AddCommand(newVerifyCmd(&cfg))
 	cmd.AddCommand(newImportCmd(&cfg))
+	cmd.AddCommand(newAssessCmd(&cfg))
 	cmd.AddCommand(newPlanCmd(&cfg))
 	cmd.AddCommand(newApplyCmd(&cfg))
 	cmd.AddCommand(newRollbackCmd(&cfg))

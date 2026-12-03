@@ -1,0 +1,221 @@
+rules:
+  - id: x25519-mlkem768
+    family: Hybrid-KEM
+    status: pq-hybrid-or-standardized
+    citation: RFC 10024 / FIPS 203
+    rationale: Hybrid key exchange combining classical X25519 and standardized ML-KEM-768.
+
+  - id: secp256r1-mlkem768
+    family: Hybrid-KEM
+    status: pq-hybrid-or-standardized
+    citation: IETF Hybrid KEM / FIPS 203
+    rationale: Hybrid key exchange combining NIST P-256 ECDH and standardized ML-KEM-768.
+
+  - id: secp384r1-mlkem1024
+    family: Hybrid-KEM
+    status: pq-hybrid-or-standardized
+    citation: IETF Hybrid KEM / FIPS 203
+    rationale: Hybrid key exchange combining NIST P-384 ECDH and standardized ML-KEM-1024.
+
+  - id: ml-kem
+    family: ML-KEM
+    status: pq-hybrid-or-standardized
+    citation: FIPS 203 / NIST IR 8547
+    rationale: Standardized post-quantum key-encapsulation mechanism for key establishment.
+
+  - id: ml-dsa
+    family: ML-DSA
+    status: pq-hybrid-or-standardized
+    citation: FIPS 204 / NIST IR 8547
+    rationale: Standardized post-quantum lattice digital signature algorithm.
+
+  - id: slh-dsa
+    family: SLH-DSA
+    status: pq-hybrid-or-standardized
+    citation: FIPS 205 / NIST IR 8547
+    rationale: Standardized stateless hash-based post-quantum digital signature algorithm.
+
+  - id: stateful-hash-sig
+    family: LMS-XMSS
+    status: pq-hybrid-or-standardized
+    citation: NIST SP 800-208 / CNSA 2.0
+    rationale: Standardized stateful hash-based signature scheme; requires strict state management.
+
+  - id: fn-dsa
+    family: FN-DSA
+    status: pq-hybrid-or-standardized
+    citation: NIST FIPS 206 (Draft)
+    rationale: Standardized NTRU-lattice signature candidate tracked for post-quantum migration.
+
+  - id: aes-256
+    family: AES
+    status: classical-adequate
+    citation: NIST SP 800-131A / CNSA 2.0
+    rationale: 256-bit symmetric block cipher meeting classical and CNSA 2.0 requirements.
+
+  - id: aes-192
+    family: AES
+    status: classical-adequate
+    citation: NIST SP 800-131A / NIST IR 8547
+    cnsa2Note: CNSA 2.0 requires AES-256 for symmetric encryption.
+    migrationTarget: AES-256 (for CNSA 2.0 alignment)
+    rationale: 192-bit AES provides adequate symmetric strength; CNSA 2.0 specifies AES-256.
+
+  - id: aes-128
+    family: AES
+    status: classical-adequate
+    citation: NIST SP 800-131A / NIST IR 8547
+    cnsa2Note: CNSA 2.0 requires AES-256 for symmetric encryption.
+    migrationTarget: AES-256-GCM (for CNSA 2.0 alignment)
+    rationale: 128-bit AES remains acceptable in general NIST guidance; CNSA 2.0 requires AES-256.
+
+  - id: chacha20-poly1305
+    family: ChaCha20
+    status: classical-adequate
+    citation: RFC 8439
+    cnsa2Note: CNSA 2.0 specifies AES-256 rather than ChaCha20-Poly1305.
+    rationale: 256-bit AEAD symmetric cipher with high classical strength.
+
+  - id: sha2-384-512
+    family: SHA-2
+    status: classical-adequate
+    citation: FIPS 180-4 / CNSA 2.0
+    rationale: 384-bit and 512-bit SHA-2 hashes meet classical and CNSA 2.0 requirements.
+
+  - id: sha2-256
+    family: SHA-2
+    status: classical-adequate
+    citation: FIPS 180-4 / NIST SP 800-131A
+    cnsa2Note: CNSA 2.0 prefers SHA-384 or SHA-512.
+    migrationTarget: SHA-384 or SHA-512 (for CNSA 2.0 alignment)
+    rationale: SHA-256 remains acceptable under NIST guidance; CNSA 2.0 specifies SHA-384+.
+
+  - id: sha3
+    family: SHA-3
+    status: classical-adequate
+    citation: FIPS 202
+    rationale: Standardized SHA-3 / SHAKE family hash or extendable-output function.
+
+  - id: hmac-sha2
+    family: HMAC
+    status: classical-adequate
+    citation: FIPS 198-1 / NIST SP 800-131A
+    rationale: Keyed-hash message authentication using approved SHA-2 functions.
+
+  - id: hkdf
+    family: HKDF
+    status: classical-adequate
+    citation: RFC 5869 / NIST SP 800-56Cr2
+    rationale: Hash-based key derivation function using an approved underlying hash.
+
+  - id: tls-1-3
+    family: TLS
+    status: classical-adequate
+    citation: RFC 8446 / NIST SP 800-52r2
+    migrationTarget: Verify negotiated key-exchange group selects hybrid (e.g. X25519MLKEM768)
+    rationale: TLS 1.3 protocol supports hybrid key exchange; inspect the associated key-exchange algorithm asset to confirm hybrid selection.
+
+  - id: rsa-classical
+    family: RSA
+    status: quantum-vulnerable
+    citation: NIST IR 8547 / CNSA 2.0
+    migrationTarget: ML-DSA-65 or ML-DSA-87 (FIPS 204)
+    rationale: RSA (>= 2048-bit) is vulnerable to cryptographically relevant quantum computers and scheduled for NIST IR 8547 deprecation.
+
+  - id: ecdsa-classical
+    family: ECDSA
+    status: quantum-vulnerable
+    citation: NIST IR 8547 / CNSA 2.0
+    migrationTarget: ML-DSA-65 or ML-DSA-87 (FIPS 204)
+    rationale: Elliptic-curve signatures are vulnerable to Shor's algorithm and scheduled for NIST IR 8547 deprecation.
+
+  - id: eddsa-classical
+    family: EdDSA
+    status: quantum-vulnerable
+    citation: NIST IR 8547 / CNSA 2.0
+    migrationTarget: ML-DSA-65 (FIPS 204)
+    rationale: Ed25519/Ed448 signatures rely on elliptic-curve discrete logarithms and are vulnerable to Shor's algorithm.
+
+  - id: ecdh-classical
+    family: ECDH
+    status: quantum-vulnerable
+    citation: NIST IR 8547 / CNSA 2.0
+    migrationTarget: X25519MLKEM768 (RFC 10024) or ML-KEM-768/1024 (FIPS 203)
+    rationale: Classical elliptic-curve key exchange is vulnerable to harvest-now-decrypt-later quantum attacks.
+
+  - id: dh-classical
+    family: DH
+    status: quantum-vulnerable
+    citation: NIST IR 8547 / CNSA 2.0
+    migrationTarget: X25519MLKEM768 (RFC 10024) or ML-KEM-768/1024 (FIPS 203)
+    rationale: Finite-field Diffie-Hellman key exchange is vulnerable to Shor's algorithm.
+
+  - id: tls-1-2
+    family: TLS
+    status: quantum-vulnerable
+    citation: NIST IR 8547 / NIST SP 800-52r2
+    migrationTarget: TLS 1.3 with X25519MLKEM768
+    rationale: TLS 1.2 does not standardize hybrid ML-KEM key exchange and relies on quantum-vulnerable RSA/ECDHE/DHE.
+
+  - id: rsa-weak
+    family: RSA
+    status: deprecated-classical
+    citation: NIST SP 800-131A Rev. 2
+    migrationTarget: ML-DSA-65 (FIPS 204) or RSA >= 2048-bit as interim baseline
+    rationale: RSA moduli below 2048 bits are disallowed for digital signatures and key transport.
+
+  - id: dsa-deprecated
+    family: DSA
+    status: deprecated-classical
+    citation: NIST SP 800-131A / FIPS 186-5
+    migrationTarget: ML-DSA-65 (FIPS 204)
+    rationale: Classic DSA is disallowed for new signatures in FIPS 186-5 and is quantum-vulnerable.
+
+  - id: ec-weak
+    family: EC-Weak
+    status: deprecated-classical
+    citation: NIST SP 800-131A Rev. 2
+    migrationTarget: X25519MLKEM768 (key exchange) or ML-DSA-65 (signatures)
+    rationale: Elliptic curves below 224 bits do not meet the 112-bit classical minimum strength.
+
+  - id: sha1
+    family: SHA-1
+    status: deprecated-classical
+    citation: NIST SP 800-131A Rev. 2
+    migrationTarget: SHA-256 or SHA-384
+    rationale: SHA-1 is disallowed for digital signatures and collision-resistant hashing due to practical collision attacks.
+
+  - id: md5
+    family: MD5
+    status: deprecated-classical
+    citation: NIST SP 800-131A / RFC 6151
+    migrationTarget: SHA-256 or SHA-384
+    rationale: MD5 is cryptographically broken against collisions and disallowed for security uses.
+
+  - id: rc4
+    family: RC4
+    status: deprecated-classical
+    citation: RFC 7465 / NIST SP 800-131A
+    migrationTarget: AES-256-GCM
+    rationale: RC4 stream cipher has known keystream biases and is prohibited in TLS.
+
+  - id: 3des-des
+    family: DES/3DES
+    status: deprecated-classical
+    citation: NIST SP 800-131A Rev. 2
+    migrationTarget: AES-256-GCM
+    rationale: DES and 3DES (TDEA) suffer from small block size (Sweet32) and are disallowed by NIST.
+
+  - id: tls-legacy
+    family: TLS
+    status: deprecated-classical
+    citation: RFC 8996 / NIST SP 800-52r2
+    migrationTarget: TLS 1.3 with X25519MLKEM768
+    rationale: SSLv2, SSLv3, TLS 1.0, and TLS 1.1 are deprecated and disallowed.
+
+  - id: unknown
+    family: Unknown
+    status: unknown
+    citation: Fail-closed policy
+    migrationTarget: Inspect component metadata and replace unrecognized cryptography
+    rationale: Algorithm or protocol is not recognized in the embedded registry; fails closed as unknown.
