@@ -4,7 +4,7 @@
 
 Please do not open a public GitHub issue for security vulnerabilities.
 
-- **Private reporting address**: `TODO: replace with maintainer security contact email before first public release`
+- **Private reporting**: Use [GitHub Private Vulnerability Reporting](https://github.com/omarharoun/cagility/security/advisories/new) on this repository.
 
 When reporting a vulnerability, please include:
 - A description of the issue and potential impact.

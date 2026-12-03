@@ -4,10 +4,14 @@ All notable changes to `cagility` will be documented in this file.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
 ### Security
 - **Fail-closed `--allow-direct` guard (`internal/cli/apply.go`)**: Fixed `cagility apply --mode direct` so direct mutations strictly require **both** `--allow-direct` and `--approve <identity>`, failing closed with exit code `3` if either flag is omitted.
 
 ### Added
+- **`pr-bot` Adapter (`internal/adapter/prbot`)**: Reads CycloneDX CBOM `evidence.occurrences` and scans Go ASTs (`go/parser`, `go/ast`, `go/format`) for hardcoded classical `CurvePreferences`, validates `go.mod` Go versions against `compat.yaml`, creates deterministic PR branches (`cagility/pq-curvepreferences`) and `pr-bundle.json`/`.patch` artifacts in `pr` mode, supports approved `direct` mode, and restores exact file bytes and git state on `Rollback`.
+- **CLI Integration & v0.5 Gate (`internal/cli`)**: Wired `--repo` and `--cbom` flags into `cagility plan`, `cagility apply`, and `cagility rollback`, plus end-to-end `TestV05GatePRBotCLI` verifying `go vet ./...`, `go test -race ./...`, and byte-for-byte rollback.
 - **Zero-config CLI UX (`internal/cli/verify.go`, `internal/discover/targets_parse.go`)**: Added positional endpoint arguments (`cagility verify example.com api.example.com:8443`, default port `443`, `SNI = host`), stdin piping (`--targets -` accepting YAML or newline-delimited `host[:port]`), `--kube` shorthand using default kubeconfig / `InClusterConfig`, and concise Cobra `Example:` blocks across subcommands.
 - **SARIF 2.1.0 & Markdown Reports (`internal/report`)**: Added `--format table|json|markdown|sarif` on `cagility verify` and emitted `findings.sarif` (GitHub Code Scanning compatible) and `summary.md` (`$GITHUB_STEP_SUMMARY` compatible) alongside `observations.jsonl`, `findings.json`, and `cbom.json` when `--out` is set.
 - **`swap-simulate` Hardening (`internal/cli/swap_simulate.go`)**: Wired Go runtime compatibility check, fail-closed startup hybrid TLS self-test (`--skip-selftest` available with warning), and `--redact-hostnames` support into `cagility swap-simulate`.
@@ -22,12 +26,6 @@ All notable changes to `cagility` will be documented in this file.
 ### Fixed
 - **`--strict` Exit-Code Handling (`internal/report/report.go`)**: Ensured `--strict` returns exit code `2` when unmatched targets have `pq-offered` outcomes of `unknown`, `handshake-failed`, or `unreachable` (even when other targets matched and passed policy), while ensuring diagnostic `pq-only` failures on classical-only servers do not trigger false exit `2`.
 - **Explicit OpenSSL Host Config (`internal/adapter/opensslpolicy`)**: Removed implicit fallback to `testdata/adapters/openssl` when `--host-config` is omitted; returns a clear error instead.
-
-## [0.5.0] - 2026-12-01
-
-### Added
-- **`pr-bot` Adapter (`internal/adapter/prbot`)**: Reads CycloneDX CBOM `evidence.occurrences` and scans Go ASTs (`go/parser`, `go/ast`, `go/format`) for hardcoded classical `CurvePreferences`, validates `go.mod` Go versions against `compat.yaml`, creates deterministic PR branches (`cagility/pq-curvepreferences`) and `pr-bundle.json`/`.patch` artifacts in `pr` mode, supports approved `direct` mode, and restores exact file bytes and git state on `Rollback`.
-- **CLI Integration & v0.5 Gate (`internal/cli`)**: Wired `--repo` and `--cbom` flags into `cagility plan`, `cagility apply`, and `cagility rollback`, plus end-to-end `TestV05GatePRBotCLI` verifying `go vet ./...`, `go test -race ./...`, and byte-for-byte rollback.
 
 ## [0.4.0] - 2026-12-01
 
