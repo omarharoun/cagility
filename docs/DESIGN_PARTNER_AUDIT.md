@@ -24,7 +24,7 @@ Before requesting cluster access, share these verifiable properties with your pl
 
 - [ ] **Install `cagility` (`v0.5.0+`)** on a workstation or jump host with network reachability to target ingress/gateway/service endpoints:
   ```bash
-  brew install omarharoun/tap/cagility
+  # Signed release archive from https://github.com/omarharoun/cagility/releases/tag/v0.5.0
   # or: docker run --rm ghcr.io/omarharoun/cagility:v0.5.0 version
   # or: go install github.com/omarharoun/cagility/cmd/cagility@v0.5.0
   cagility version

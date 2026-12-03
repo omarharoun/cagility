@@ -11,8 +11,9 @@
 ### 1. Install
 
 ```bash
-# Homebrew (macOS & Linux)
-brew install omarharoun/tap/cagility
+# Signed release binary (Linux, macOS, Windows — see Releases for all architectures)
+curl -fsSL https://github.com/omarharoun/cagility/releases/download/v0.5.0/cagility_v0.5.0_darwin_arm64.tar.gz | \
+  tar -xz cagility && ./cagility version
 
 # Container image (distroless, non-root, multi-arch)
 docker run --rm ghcr.io/omarharoun/cagility:v0.5.0 version
@@ -23,6 +24,8 @@ go install github.com/omarharoun/cagility/cmd/cagility@v0.5.0
 # Or build from source
 make build && ./bin/cagility version
 ```
+
+Download prebuilt archives, `checksums.txt`, Cosign signatures, and CycloneDX SBOMs from [GitHub Releases](https://github.com/omarharoun/cagility/releases/tag/v0.5.0).
 
 ### 2. Verify live endpoints with zero config
 
