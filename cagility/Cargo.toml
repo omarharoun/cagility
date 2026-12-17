@@ -1,0 +1,14 @@
+[package]
+name = "cagility"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+libc = "0.2.191"
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12", "logging"] }
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.3"
+webpki-roots = "1.0.12"
+
+[lib]
+crate-type = ["lib", "staticlib", "cdylib"]

@@ -1,0 +1,32 @@
+[package]
+name = "cagility-cli"
+version = "0.5.0"
+edition = "2024"
+description = "Rust port of the cagility TLS post-quantum key-exchange verifier CLI"
+license = "Apache-2.0"
+
+[[bin]]
+name = "cagility"
+path = "src/main.rs"
+
+[dependencies]
+cagility = { path = "../cagility" }
+cagility-nginx = { path = "../cagility-nginx" }
+clap = { version = "4", features = ["derive"] }
+clap_complete = "4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+sha2 = "0.10"
+hex = "0.4"
+regex = "1"
+toml = "1.2.3"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
+x509-parser = "0.17"
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+yaml-rust2 = "0.10"
+kube = { version = "1", default-features = false, features = ["client", "config", "rustls-tls", "aws-lc-rs"] }
+k8s-openapi = { version = "0.25", features = ["latest"] }
+tokio = { version = "1", features = ["rt"] }
+jsonschema = { version = "0.33", default-features = false }

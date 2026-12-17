@@ -1,0 +1,8 @@
+# cagility-control sample config. Unknown keys are rejected.
+listen = "127.0.0.1:8088"      # keep on loopback unless behind an authenticating proxy
+cagility_bin = "cagility"      # path to the cagility CLI
+data_dir = "/var/lib/cagility-control"
+targets = "/etc/cagility/targets.yaml"
+policy = "/etc/cagility/policy.yaml"   # optional
+interval = 3600                # seconds between verify runs
+token = "change-me-long-random"        # required for every POST

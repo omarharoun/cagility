@@ -1,0 +1,3 @@
+[workspace]
+members = ["cagility", "cagility-nginx", "cagility-cli", "cagility-proxy", "cagility-control"]
+resolver = "2"
