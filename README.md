@@ -3,6 +3,20 @@
 One crypto policy for every service. Change one setting and every service using it switches its
 TLS and post-quantum algorithms. Built on rustls with aws-lc-rs.
 
+## Install
+
+Everything is Rust. With a Rust toolchain (1.85+, edition 2024):
+
+```
+cargo install --git https://github.com/omarharoun/cagility cagility-cli       # the `cagility` command
+cargo install --git https://github.com/omarharoun/cagility cagility-proxy     # TLS sidecar
+cargo install --git https://github.com/omarharoun/cagility cagility-control   # controller + dashboard
+cargo install --git https://github.com/omarharoun/cagility cagility-nginx     # nginx migration helper
+```
+
+From a checkout: `cargo build --release`, binaries in `target/release/`. The old Go version is
+kept on the `go-legacy` branch and tag `v0.5.0`; it is no longer maintained.
+
 ## The setting
 
 `/etc/cagility/policy.toml` (or the file named by `CAGILITY_POLICY`):
@@ -60,7 +74,7 @@ certs) disappears silently. Exit status: 0 ok, 1 blocked or probe failed, 2 usag
 
 ## cagility (CLI)
 
-`cagility-cli` builds the `cagility` command: a Rust port of the Go `cagility` v0.5.0 with the
+`cagility-cli` builds the `cagility` command. It replaces the former Go `cagility` v0.5.0 with the
 same commands, flags, exit codes and output. Plan: [PLAN-rust-rewrite.md](PLAN-rust-rewrite.md).
 
 ```
@@ -118,9 +132,9 @@ curl -XPOST -H "Authorization: Bearer $TOKEN" localhost:8088/api/plan -d '{"adap
 
 ## Tests
 
-`./test.sh` builds everything and runs the Rust, C, Go and Python tests. Needs Rust, Go 1.24+,
-Python 3 and a C compiler. Test certificates are in `tests/certs` (test-only CA).
+`./test.sh` builds everything and runs the Rust, C and Python tests, plus the Go binding's tests
+when Go is installed. Needs Rust, Python 3 and a C compiler. Test certificates are in `tests/certs` (test-only CA).
 
-`tests/parity.sh` diffs the Rust `cagility` against the Go v0.5.0 binary (`CAGILITY_GO`, default
+`tests/parity.sh` (optional) diffs `cagility` against the legacy Go v0.5.0 binary (`CAGILITY_GO`, default
 `~/go/bin/cagility`) on its testdata, local openssl test servers and every adapter. It skips when
 the Go binary is missing.
