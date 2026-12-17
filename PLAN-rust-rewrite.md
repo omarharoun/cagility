@@ -10,7 +10,7 @@ Target: a new workspace crate, `cagility-cli/`, which builds a binary named `cag
 | Piece | Status | Used by the port for |
 |---|---|---|
 | `cagility` lib: policy profiles (classic, hybrid, hybrid-strict, pq-only) in one TOML file, rustls client/server configs, `connect`/`accept` | done | Probe and self-test handshakes. One addition: `provider_with_groups` |
-| C ABI + Go/Python bindings | done | Not touched |
+| C ABI + C/Python bindings (the Go binding was removed on 2026-12-17) | done | Not touched |
 | `cagility-nginx`: check / rewrite / probe / steps for moving nginx onto rustls-libssl | done | Wrapped as a 5th plan adapter (phase 6) |
 
 ### Go v0.5.0: done vs missing (measured against its own SPEC.md)
@@ -85,7 +85,7 @@ The YAML/JSON data files (`groups.yaml`, `compat.yaml`, `algorithms.yaml`, schem
 - `probe`: rustls `ClientConfig` with a custom `CryptoProvider { kx_groups }`, the same pattern as `cagility::provider()`. The `connect()` helper drives the handshake. Every Go group exists in rustls 0.23 + aws-lc-rs: X25519, P-256, X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024.
 - The probe skips certificate checks, like Go's `InsecureSkipVerify`. This needs a no-op `ServerCertVerifier`.
 - `selftest`: a local server via `cagility::server_config` + `accept`, with an rcgen certificate.
-- Small additions to the lib: expose a provider built from an explicit group list, plus a connect helper with a timeout. Nothing in its C/Go/Python ABI changes.
+- Small additions to the lib: expose a provider built from an explicit group list, plus a connect helper with a timeout. Nothing in its C/Python ABI changes.
 
 ## Dependencies (each replaces a Go dependency)
 

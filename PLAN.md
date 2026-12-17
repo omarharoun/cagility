@@ -55,16 +55,13 @@ Built as `staticlib` + `cdylib`; header hand-written in `include/cagility.h`.
 ### Bindings
 
 - **C**: the header plus `bindings/c/example.c` (socketpair, server thread, client, echo).
-- **Go** (`bindings/go`, cgo, links the static lib): `Dial(addr, serverName)`, `Client(net.Conn, serverName)`,
-  `NewServer(cert, key)`, `(*Server).Accept(net.Conn)`, `Conn` = `io.ReadWriteCloser` + `Info()`,
-  `PolicyJSON()`. cgo calls only those 10 functions.
 - **Python** (`bindings/python/cagility.py`, ctypes over the cdylib, no build step): same shape.
 
 ### Tests
 
 - Rust: per profile, client and server over a socketpair; assert negotiated group/version;
   `classic` client vs `pq-only` server must fail.
-- C, Go, Python: one echo round-trip each, asserting the negotiated group under `hybrid`.
+- C, Python: one echo round-trip each, asserting the negotiated group under `hybrid`.
 - Test CA and leaf cert generated once with `openssl` into `tests/certs/`.
 
 ## Part two: `cagility-nginx` (Rust CLI using `cagility`)

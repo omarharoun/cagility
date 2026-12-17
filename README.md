@@ -45,8 +45,6 @@ P-384), not by the order above.
 - **C**: [include/cagility.h](include/cagility.h) has 10 functions. You make the socket, the
   library does the TLS. Link `target/release/libcagility.a` or the `.dylib`/`.so`. Example in
   [bindings/c/example.c](bindings/c/example.c).
-- **Go** ([bindings/go](bindings/go)): `cagility.Dial(addr, name)`, `cagility.Client(conn, name)`,
-  `srv.Accept(conn)`. Connections are `io.ReadWriteCloser` with `Info()`.
 - **Python** ([bindings/python/cagility.py](bindings/python/cagility.py), ctypes):
   `cagility.connect(host, port)`, `cagility.client(sock, name)`, `Server(cert, key).accept(sock)`.
 
@@ -132,8 +130,8 @@ curl -XPOST -H "Authorization: Bearer $TOKEN" localhost:8088/api/plan -d '{"adap
 
 ## Tests
 
-`./test.sh` builds everything and runs the Rust, C and Python tests, plus the Go binding's tests
-when Go is installed. Needs Rust, Python 3 and a C compiler. Test certificates are in `tests/certs` (test-only CA).
+`./test.sh` builds everything and runs the Rust, C and Python tests. Needs Rust, Python 3 and a
+C compiler. Test certificates are in `tests/certs` (test-only CA).
 
 `tests/parity.sh` (optional) diffs `cagility` against the legacy Go v0.5.0 binary (`CAGILITY_GO`, default
 `~/go/bin/cagility`) on its testdata, local openssl test servers and every adapter. It skips when
